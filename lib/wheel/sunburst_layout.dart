@@ -4,6 +4,7 @@ import 'package:flutter/painting.dart';
 
 import '../data/models.dart';
 import '../theme/palette.dart';
+import '../theme/typography.dart';
 import 'geometry.dart';
 import 'labels.dart';
 import 'wheel_layout.dart';
@@ -60,7 +61,7 @@ class _Fit {
 /// are chosen for this screen so the words are as large as they can be.
 /// Family names are never broken in two: they share one size, small enough
 /// for the longest ("Pasibjaurėjimas") to sit whole in the middle of its
-/// slice.
+/// slice, straight along the radius.
 class SunburstLayout extends WheelLayout {
   SunburstLayout(
     this.model, {
@@ -103,13 +104,8 @@ class SunburstLayout extends WheelLayout {
   /// words are not drawn: fewer lines, calmer.
   final List<(Path, int, double)> _outerBands = [];
 
-  /// Words are parted by a thin line, not a gap, so each word keeps the
-  /// room (owner's choice, 2026-11-20: like the Lithuanian picture).
   late final double _gap;
-  late final RadialFit _fit = RadialFit(across: _gap + 0.6, pad: 2.5);
-
-  /// Corners stay just a little soft; round "pills" took room from words.
-  static const double _corner = 1;
+  late final RadialFit _fit = RadialFit(across: _gap + 1.4);
 
   double _fitSize(double em, double sweep, double a, double b, int lines) =>
       _fit.size(em, sweep, a, b, lines);
@@ -117,8 +113,8 @@ class SunburstLayout extends WheelLayout {
   void _build(double coreScale) {
     final R = radius;
     final twoRings = model.depth >= 2;
-    _gap = (0.004 * R).clamp(0.75, 1.5);
-    const corner = _corner;
+    _gap = (0.008 * R).clamp(1.5, 3.0);
+    const corner = 4.0;
     final roots = model.roots;
     final n = roots.length;
 
@@ -147,10 +143,10 @@ class SunburstLayout extends WheelLayout {
       '${style.fontWeight}|$text',
       () => measure100(text, style).width / 100,
     );
-    double emBoth(LtWord w, TextStyle style) => math.max(
-      em(wheelWord(w.masculine), style),
-      em(wheelWord(w.feminine), style),
-    );
+    // The widest form shown: switching pavargęs / pavargusi never moves the
+    // rings; "pavargęs(-usi)" gets rings of its own.
+    double emBoth(LtWord w, TextStyle style) =>
+        w.formsFor(form).map((f) => em(wheelWord(f), style)).reduce(math.max);
     final coreFits = [
       for (var i = 0; i < n; i++)
         _Fit(emBoth(roots[i].family.name, coreStyle), sweeps[i]),
@@ -175,13 +171,10 @@ class SunburstLayout extends WheelLayout {
     const wordMax = 15.0;
     // One size for every family name, each on one line in the middle of
     // its slice.
-    double coreSize(double r0, double r1) {
-      var size = coreMax;
-      for (final f in coreFits) {
-        size = math.min(size, _fit.centredSize(f.em, f.sweep, r0, r1));
-      }
-      return size;
-    }
+    double coreSize(double r0, double r1) => coreFits.fold(
+      coreMax,
+      (size, f) => math.min(size, _fit.centredSize(f.em, f.sweep, r0, r1)),
+    );
 
     /// The calm size of a ring and its smallest word. One size per ring;
     /// the few longest words shrink on their own.
@@ -280,7 +273,7 @@ class SunburstLayout extends WheelLayout {
         );
         if (!leaf) {
           _outerBands.add((
-            sectorPath(center, stops[2], R, ma, ms, gap: _gap, corner: _corner),
+            sectorPath(center, stops[2], R, ma, ms, gap: _gap, corner: 3),
             i,
             3,
           ));
@@ -302,10 +295,10 @@ class SunburstLayout extends WheelLayout {
                   oa,
                   slot,
                   gap: _gap,
-                  corner: _corner,
+                  corner: 3,
                 ),
                 tier: Tier.soft,
-                corner: _corner,
+                corner: 3,
               ),
             );
             oa += slot;
@@ -337,13 +330,14 @@ class SunburstLayout extends WheelLayout {
 
   /// Which way a family's words read. Every word in a family, its name
   /// included, reads the same way: outward when the family's middle is on
-  /// the right half, inward on the left. A family right at 12 or 6 o'clock
-  /// reads top to bottom.
+  /// the right half, inward on the left. A family right at 6 o'clock reads
+  /// top to bottom; one right at 12 o'clock reads like the left side, or
+  /// like the right side where the wheel asks for it.
   bool _readsInward(int family) {
     final mid = familyStart[family] + familySweep[family] / 2;
     final s = math.sin(mid);
     if (s.abs() > 1e-9) return s < 0;
-    return math.cos(mid) > 0;
+    return math.cos(mid) > 0 && !model.topReadsLikeRight;
   }
 
   double _rotation(_Seg seg) =>
@@ -493,7 +487,7 @@ class SunburstLayout extends WheelLayout {
             width: 48,
             height: 48,
           ),
-          label: sentenceCase(ordered[k].feeling.word.of(form)),
+          label: sentenceCase(ordered[k].feeling.word.spoken(form)),
           familyId: model.roots[ordered[k].family].family.id,
           hit: SunburstHit(
             model.roots[ordered[k].family].family.id,
@@ -521,6 +515,20 @@ class SunburstLayout extends WheelLayout {
   /// Rotation of a radial label (tests: never upside down).
   double? labelRotationOf(String feelingId) =>
       _all.firstWhere((s) => s.feeling.id == feelingId).label?.rotation;
+
+  /// The four corners of a word's capitals as drawn (tests: words stay in
+  /// their slices).
+  List<Offset> labelCornersOf(String feelingId) {
+    final label = _all.firstWhere((s) => s.feeling.id == feelingId).label!;
+    final h = Fonts.capHeight * label.fontSize / 2;
+    final w = label.width / 2;
+    final c = math.cos(label.rotation);
+    final sn = math.sin(label.rotation);
+    return [
+      for (final (x, y) in [(-w, -h), (w, -h), (w, h), (-w, h)])
+        label.anchor + Offset(x * c - y * sn, x * sn + y * c),
+    ];
+  }
 
   /// Lines a word is drawn on (tests: family names are never broken).
   int? labelLinesOf(String feelingId) =>

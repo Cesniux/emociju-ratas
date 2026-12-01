@@ -100,7 +100,13 @@ void main() {
     });
 
     test('6 / 41 / 82 words, two outer words under every middle word', () {
-      expect([for (final r in roots) r.children.length], [4, 9, 10, 4, 8, 6]);
+      // As in the picture: "vienišas" and "pažeidžiamas" under
+      // Pasibjaurėjimas.
+      expect([for (final r in roots) r.children.length], [4, 9, 8, 6, 8, 6]);
+      expect(
+        [for (final m in roots[3].children.take(2)) m.feeling.word.masculine],
+        ['pažeidžiamas', 'vienišas'],
+      );
       final middle = [for (final r in roots) ...r.children];
       expect(middle, hasLength(41));
       expect(middle.every((m) => m.children.length == 2), isTrue);

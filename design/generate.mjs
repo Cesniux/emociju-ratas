@@ -2,7 +2,7 @@
 //
 // This file is the *source of truth* for the brand mark: an 8-petal "flower wheel"
 // echoing the app's Plutchik emotion wheel (assets/R. Plutchiko emocijų ratas 2.png),
-// drawn in the 8 calm emotion tints on warm paper (#FAF6F0).
+// drawn in brightened emotion tints on warm paper (#FAF6F0).
 //
 // It builds the vector artwork (also dumped to design/*.svg for inspection) and
 // rasterizes it into every platform slot:
@@ -28,67 +28,49 @@ const p = (...s) => resolve(ROOT, ...s);
 // ---------------------------------------------------------------------------
 
 // 8 Plutchik emotions, clockwise from 12 o'clock (his canonical order, the
-// same as the flower inside the app), in the app's calm "strong" tints
-// (lib/theme/palette.dart). SVG rotate() is clockwise.
+// same as the flower inside the app). The app's calm "strong" tints
+// (lib/theme/palette.dart) with the same OKLCH hue and lightness − 0.02, and
+// chroma × 1.6: the same colours, awake, so the icon reads on any wallpaper
+// (owner's request 2026-11-26: brighter, still simple). SVG rotate() is
+// clockwise.
 const EMOTIONS = [
-  ['joy', '#E6C35C'],
-  ['trust', '#A9C78A'],
-  ['fear', '#7FB59A'],
-  ['surprise', '#8CC3D2'],
-  ['sadness', '#93ACD3'],
-  ['disgust', '#B89FCB'],
-  ['anger', '#DC8D78'],
-  ['anticipation', '#E9A86A'],
+  ['joy', '#F2B700'],
+  ['trust', '#98C660'],
+  ['fear', '#58B68C'],
+  ['surprise', '#61C2DA'],
+  ['sadness', '#7EA6E4'],
+  ['disgust', '#BA91D7'],
+  ['anger', '#F17353'],
+  ['anticipation', '#FD9400'],
 ];
 
 // Warm paper: the app's background, so icon, splash and app feel like one.
 const BG = '#FAF6F0';
 const HUB_EDGE = '#E9E1D6';
 
-// One petal pointing up, on a 1024 canvas centred at (512,512). Tip reaches r~417.
-const PETAL = 'M512 470 C396 430 402 175 512 95 C622 175 628 430 512 470 Z';
+// One petal pointing up, on a 1024 canvas centred at (512,512): wide, with a
+// soft round tip, narrowing to a point by the hub. Neighbours never touch.
+// Tip at r 442. Lib/ui/flower_icon.dart draws the same path.
+const PETAL = 'M512 418 C488 380 430 300 414 236 C396 160 446 74 512 70 C578 74 628 160 610 236 C594 300 536 380 512 418 Z';
 
-// --- colour helpers ---------------------------------------------------------
-const hexToRgb = (h) => {
-  h = h.replace('#', '');
-  return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16));
-};
-const rgbToHex = (rgb) =>
-  '#' + rgb.map((v) => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
-const mix = (hex, target, t) => {
-  const a = hexToRgb(hex);
-  const b = hexToRgb(target);
-  return rgbToHex(a.map((v, i) => v + (b[i] - v) * t));
-};
-const lighten = (h, t) => mix(h, '#ffffff', t);
-const darken = (h, t) => mix(h, '#000000', t);
+// The bloom fills a little more than the canvas's inner circle.
+const BLOOM = 1.08;
 
 // ---------------------------------------------------------------------------
 // SVG building blocks
 // ---------------------------------------------------------------------------
 
+// The thin gaps between petals are cut out (a mask), not painted, so the mark
+// sits as cleanly on the evening-blue splash as on paper.
 function defs() {
-  const grads = EMOTIONS.map(
-    ([, col], i) => `
-    <linearGradient id="grad${i}" gradientUnits="userSpaceOnUse" x1="512" y1="470" x2="512" y2="95">
-      <stop offset="0" stop-color="${darken(col, 0.12)}"/>
-      <stop offset="0.55" stop-color="${col}"/>
-      <stop offset="1" stop-color="${lighten(col, 0.2)}"/>
-    </linearGradient>`
+  const cuts = EMOTIONS.map(
+    (_, i) =>
+      `<path d="${PETAL}" transform="rotate(${i * 45} 512 512)" fill="none" stroke="#000" stroke-width="14" stroke-linejoin="round"/>`
   ).join('');
-
-  return `<defs>${grads}
-    <radialGradient id="hub" cx="0.5" cy="0.42" r="0.65">
-      <stop offset="0" stop-color="#FFFDF9"/>
-      <stop offset="0.80" stop-color="${BG}"/>
-      <stop offset="1" stop-color="${HUB_EDGE}"/>
-    </radialGradient>
-    <filter id="softshadow" x="-25%" y="-25%" width="150%" height="150%">
-      <feGaussianBlur in="SourceAlpha" stdDeviation="13"/>
-      <feOffset dy="9"/>
-      <feComponentTransfer><feFuncA type="linear" slope="0.18"/></feComponentTransfer>
-      <feMerge><feMergeNode/><feMergeNode in="SourceGraphic"/></feMerge>
-    </filter>
+  return `<defs>
+    <mask id="gaps" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
+      <rect width="1024" height="1024" fill="#fff"/>${cuts}
+    </mask>
     <filter id="cardshadow" x="-15%" y="-15%" width="130%" height="130%">
       <feGaussianBlur in="SourceAlpha" stdDeviation="18"/>
       <feOffset dy="14"/>
@@ -98,14 +80,14 @@ function defs() {
   </defs>`;
 }
 
+// Flat petals with thin gaps, around a paper hub.
 function bloom() {
   const petals = EMOTIONS.map(
-    (_, i) =>
-      `<g transform="rotate(${i * 45} 512 512)"><path d="${PETAL}" fill="url(#grad${i})" stroke="${BG}" stroke-width="7" stroke-linejoin="round"/></g>`
+    ([, col], i) => `<path d="${PETAL}" transform="rotate(${i * 45} 512 512)" fill="${col}"/>`
   ).join('');
-  return `<g filter="url(#softshadow)">${petals}
-    <circle cx="512" cy="512" r="120" fill="url(#hub)" stroke="${HUB_EDGE}" stroke-width="5"/>
-    <circle cx="512" cy="512" r="78" fill="none" stroke="${HUB_EDGE}" stroke-width="4"/>
+  return `<g transform="translate(512 512) scale(${BLOOM}) translate(-512 -512)">
+    <g mask="url(#gaps)">${petals}</g>
+    <circle cx="512" cy="512" r="96" fill="${BG}" stroke="${HUB_EDGE}" stroke-width="10"/>
   </g>`;
 }
 
@@ -127,8 +109,8 @@ function macSvg() {
 
 // Three reusable compositions.
 const SVG = {
-  full: iconSvg({ scale: 1, bg: BG }),              // full-bleed, warm paper background
-  foreground: iconSvg({ scale: 0.7 }),              // transparent, inside adaptive/maskable safe zone
+  full: iconSvg({ scale: 0.9, bg: BG }),            // warm paper background, room for iOS corners
+  foreground: iconSvg({ scale: 0.64 }),             // transparent, petal tips inside the adaptive 66 dp safe circle
   splash: iconSvg({ scale: 0.86 }),                 // transparent, prominent centred mark
   mac: macSvg(),
 };

@@ -1,11 +1,17 @@
+import 'package:emociju_ratas/copy/strings.dart';
+import 'package:emociju_ratas/data/jausmu_ratas.dart';
 import 'package:emociju_ratas/data/models.dart';
 import 'package:emociju_ratas/data/wheels.dart';
 import 'package:emociju_ratas/state/app_scope.dart';
+import 'package:emociju_ratas/state/app_settings.dart';
 import 'package:emociju_ratas/state/settings_store.dart';
 import 'package:emociju_ratas/theme/colors.dart';
 import 'package:emociju_ratas/ui/home_screen.dart';
+import 'package:emociju_ratas/wheel/sunburst_layout.dart';
+import 'package:emociju_ratas/wheel/wheel_targets.dart';
 import 'package:emociju_ratas/wheel/wheel_view.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -76,14 +82,26 @@ void main() {
     expect(store.wheelId, 'plutchik');
   });
 
-  testWidgets('settings (top right) hold word form and colours', (
-    tester,
-  ) async {
+  testWidgets('settings sit at the left, a little in from the corner, '
+      'smaller than help and the flower and level with them', (tester) async {
+    await pumpApp(tester);
+    await tester.pumpAndSettle();
+    final gear = tester.getRect(find.byTooltip('Nustatymai'));
+    final help = tester.getRect(find.byTooltip('Kaip naudotis'));
+    final flower = tester.getRect(find.byTooltip('Keisti ratą'));
+    expect(gear.left, inInclusiveRange(20, 32), reason: 'in from the corner');
+    expect(gear.center.dy, closeTo(help.center.dy, 1));
+    expect(gear.center.dy, closeTo(flower.center.dy, 1));
+    expect(gear.width, lessThan(help.width));
+    expect(help.width, lessThan(flower.width));
+    expect(gear.width, greaterThanOrEqualTo(48), reason: 'still easy to tap');
+    expect(gear.center.dy, greaterThan(780), reason: 'at the bottom');
+  });
+
+  testWidgets('settings hold word form (with both forms) and colours; the '
+      'colours follow the phone unless chosen', (tester) async {
     final store = await pumpApp(tester);
     await tester.pumpAndSettle();
-    final gear = tester.getCenter(find.byTooltip('Nustatymai'));
-    expect(gear.dx, greaterThan(300));
-    expect(gear.dy, lessThan(100));
     await tester.tap(find.byTooltip('Nustatymai'));
     await tester.pumpAndSettle();
     expect(find.byType(BottomSheet), findsOneWidget);
@@ -91,6 +109,20 @@ void main() {
     await tester.tap(find.text('pavargusi'));
     await tester.pumpAndSettle();
     expect(store.wordForm, WordForm.feminine);
+
+    await tester.tap(find.text('pavargęs(-usi)'));
+    await tester.pumpAndSettle();
+    expect(store.wordForm, WordForm.both);
+    expect(
+      find.text('Abi formos kartu, jei netinka nė viena.'),
+      findsOneWidget,
+    );
+
+    final colours = tester.widget<SegmentedButton<ThemeMode>>(
+      find.byType(SegmentedButton<ThemeMode>),
+    );
+    expect(colours.selected, {ThemeMode.system}, reason: 'the default');
+    expect(colours.segments.first.value, ThemeMode.system, reason: 'first');
 
     await tester.tap(find.text('Tamsios'));
     await tester.pumpAndSettle();
@@ -101,31 +133,39 @@ void main() {
     );
   });
 
-  testWidgets('zoomed in: "Atstatyti" appears above the flower and the '
-      'question steps aside', (tester) async {
+  test('a colour choice saved by an older test build is dropped once, so '
+      'the colours follow the phone', () async {
+    SharedPreferences.setMockInitialValues({
+      PrefsSettingsStore.oldThemeKey: 'light',
+    });
+    final store = await PrefsSettingsStore.load();
+    expect(store.themeMode, isNull);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.containsKey(PrefsSettingsStore.oldThemeKey), isFalse);
+
+    await store.setThemeMode(ThemeMode.dark);
+    final again = await PrefsSettingsStore.load();
+    expect(again.themeMode, ThemeMode.dark, reason: 'a new choice stays');
+  });
+
+  testWidgets('zoomed in: the question steps aside and no button appears; '
+      'pinched whole again, it comes back', (tester) async {
     await pumpApp(tester);
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Atstatyti'), findsNothing);
+    final buttons = find.byType(IconButton).evaluate().length;
     final helpBefore = tester.getRect(find.byTooltip('Kaip naudotis'));
 
-    final viewer = tester.widget<InteractiveViewer>(
-      find.byType(InteractiveViewer),
-    );
-    viewer.transformationController!.value = Matrix4.diagonal3Values(2, 2, 1);
+    final controller = tester
+        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+        .transformationController!;
+    controller.value = Matrix4.diagonal3Values(2, 2, 1);
     await tester.pumpAndSettle();
-    final button = find.byTooltip('Atstatyti');
-    expect(button, findsOneWidget);
-    expect(find.text('Atstatyti'), findsNothing, reason: 'no words');
-    final help = tester.getRect(find.byTooltip('Kaip naudotis'));
-    expect(help, helpBefore, reason: 'help stays put');
-    final flower = tester.getRect(find.byTooltip('Keisti ratą'));
-    final reset = tester.getRect(button);
-    expect(reset.bottom, lessThan(flower.top), reason: 'above the flower');
-    expect(flower.top - reset.bottom, lessThan(20), reason: 'right above');
-    expect(reset.center.dx, closeTo(flower.center.dx, 1));
-    // The question, hint and settings fade away so the wheel can use the
-    // whole screen.
-    expect(find.byTooltip('Nustatymai').hitTestable(), findsNothing);
+    expect(find.byType(IconButton).evaluate(), hasLength(buttons));
+    expect(find.byTooltip('Atstatyti'), findsNothing);
+    expect(tester.getRect(find.byTooltip('Kaip naudotis')), helpBefore);
+    // The question and hint fade away so the wheel can use the whole
+    // screen; the buttons stay.
+    expect(find.byTooltip('Nustatymai').hitTestable(), findsOneWidget);
     final fade = tester.widget<AnimatedOpacity>(
       find
           .ancestor(
@@ -136,10 +176,109 @@ void main() {
     );
     expect(fade.opacity, 0);
 
-    await tester.tap(button);
+    controller.value = Matrix4.identity();
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Atstatyti'), findsNothing);
-    expect(find.byTooltip('Nustatymai').hitTestable(), findsOneWidget);
+    expect(
+      find.text('Kaip dabar jautiesi?').last.hitTestable(),
+      findsOneWidget,
+    );
+  });
+
+  testWidgets('first opening: a card shows how to zoom with two fingers, '
+      'and lets every touch through', (tester) async {
+    final store = await pumpApp(tester);
+    await tester.pumpAndSettle();
+    expect(find.text(S.pinchTitle), findsOneWidget);
+    expect(find.text(S.pinchBody), findsOneWidget);
+    expect(store.pinchHints, 1, reason: 'this opening counted');
+    expect(find.text(S.pinchTitle).hitTestable(), findsNothing);
+    // Clear of the buttons and above them.
+    final card = tester.getRect(find.byType(PinchHint));
+    final help = tester.getRect(find.byTooltip('Kaip naudotis'));
+    expect(card.bottom, lessThan(help.top));
+
+    // Zooming once is enough: it goes and does not come back.
+    final controller = tester
+        .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+        .transformationController!;
+    controller.value = Matrix4.diagonal3Values(2, 2, 1);
+    await tester.pumpAndSettle();
+    expect(find.text(S.pinchTitle), findsNothing);
+    expect(store.pinchHints, AppSettings.pinchHintOpenings);
+  });
+
+  testWidgets('the zoom card goes at the first touch, and stops after three '
+      'openings', (tester) async {
+    final store = await pumpApp(tester, store: MemorySettingsStore());
+    await tester.pumpAndSettle();
+    await tester.tapAt(const Offset(200, 120));
+    await tester.pumpAndSettle();
+    expect(find.text(S.pinchTitle), findsNothing);
+    expect(store.pinchHints, 1, reason: 'not learned, only put away');
+
+    for (final (before, shown) in [(1, true), (2, true), (3, false)]) {
+      await tester.pumpWidget(const SizedBox.shrink());
+      final s = await pumpApp(
+        tester,
+        store: MemorySettingsStore(pinchHints: before),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.text(S.pinchTitle),
+        shown ? findsOneWidget : findsNothing,
+        reason: 'after $before',
+      );
+      expect(s.pinchHints, shown ? before + 1 : before);
+    }
+  });
+
+  testWidgets('holding a finger on a wheel word copies it', (tester) async {
+    final copied = <String>[];
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied.add((call.arguments as Map)['text'] as String);
+        }
+        return null;
+      },
+    );
+    addTearDown(
+      () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        null,
+      ),
+    );
+    await pumpApp(tester, store: MemorySettingsStore(wordForm: WordForm.both));
+    await tester.pumpAndSettle();
+    final view = tester.state<WheelViewState>(find.byType(WheelView));
+    final layout = view.layout! as SunburstLayout;
+    final id = jausmuRatas.roots[2].children
+        .firstWhere((m) => m.feeling.word.masculine == 'pavargęs')
+        .feeling
+        .id;
+    final box = tester.getTopLeft(find.byType(WheelTargets));
+    await tester.longPressAt(box + layout.centroidOf(id));
+    await tester.pumpAndSettle();
+    expect(copied, ['pavargęs(-usi)']);
+    expect(find.text('Nukopijuota: pavargęs(-usi)'), findsOneWidget);
+  });
+
+  testWidgets('screen readers hear both forms and can copy a word', (
+    tester,
+  ) async {
+    final semantics = tester.ensureSemantics();
+    await pumpApp(tester, store: MemorySettingsStore(wordForm: WordForm.both));
+    await tester.pumpAndSettle();
+    final node = tester.getSemantics(
+      find.bySemanticsLabel('Pavargęs arba pavargusi').first,
+    );
+    expect(
+      node.getSemanticsData().customSemanticsActionIds,
+      isNotEmpty,
+      reason: '"Kopijuoti"',
+    );
+    semantics.dispose();
   });
 
   testWidgets('the hint shows on the first opening, then every third', (

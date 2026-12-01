@@ -7,31 +7,67 @@ import '../theme/tokens.dart';
 import 'reading.dart';
 import 'why_screen.dart';
 
-/// "Kaip naudotis": how to use the wheel, the door to why it can help, and
-/// where to find help. Short, so the help lines are always in sight.
-class HowToScreen extends StatelessWidget {
+/// "Kaip naudotis": how to use the wheel, the door to why it can help, where
+/// to find help, and then, folded, "Apie programėlę" and the sources. This
+/// is the one place for both; every source number in the app leads here.
+class HowToScreen extends StatefulWidget {
   const HowToScreen({super.key});
 
-  static void _openWhy(BuildContext context, {bool sources = false}) =>
-      Navigator.of(context).push(
-        MaterialPageRoute<void>(
-          builder: (_) => WhyScreen(openSources: sources),
-        ),
-      );
+  @override
+  State<HowToScreen> createState() => _HowToScreenState();
+}
+
+class _HowToScreenState extends State<HowToScreen> with FoldsState {
+  static const _about = 0;
+  static const _sources = 1;
+
+  @override
+  int get foldCount => 2;
+
+  GuideCard _card(CardKind kind) =>
+      guideCards.firstWhere((c) => c.kind == kind);
+
+  void _openSources() => showFold(_sources);
+
+  /// The chapters' source numbers come back here, to the sources.
+  Future<void> _openWhy() async {
+    final toSources = await Navigator.of(
+      context,
+    ).push<bool>(MaterialPageRoute(builder: (_) => const WhyScreen()));
+    if (toSources == true && mounted) _openSources();
+  }
+
+  Widget _fold(int i, GuideCard? card) {
+    return FoldCard(
+      key: foldKeys[i],
+      title: card?.title ?? S.sources,
+      lead: card == null ? S.sourcesLead : firstSentence(card.paragraphs.first),
+      open: openFold == i,
+      onToggle: () => toggleFold(i),
+      onOpened: () => revealFold(i),
+      body: card != null
+          ? cardBody(context, card, onSources: _openSources)
+          : [
+              for (var n = 0; n < references.length; n++)
+                ReferenceTile(number: n + 1, reference: references[n]),
+            ],
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
-    GuideCard card(CardKind kind) =>
-        guideCards.firstWhere((c) => c.kind == kind);
-    void sources() => _openWhy(context, sources: true);
     return ReadingPage(
       title: S.howToUse,
       children: [
-        OpenCard(card: card(CardKind.steps), onSources: sources),
+        OpenCard(card: _card(CardKind.steps), onSources: _openSources),
         const SizedBox(height: Space.l),
-        WhyTile(onTap: () => _openWhy(context)),
+        WhyTile(onTap: _openWhy),
         const SizedBox(height: Space.l),
-        OpenCard(card: card(CardKind.helplines), onSources: sources),
+        OpenCard(card: _card(CardKind.helplines), onSources: _openSources),
+        const SizedBox(height: Space.l),
+        _fold(_about, _card(CardKind.about)),
+        const SizedBox(height: Space.s),
+        _fold(_sources, null),
         const SizedBox(height: Space.l),
         const ReadingNote(),
       ],

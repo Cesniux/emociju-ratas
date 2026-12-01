@@ -136,9 +136,9 @@ class PetalLayout extends WheelLayout {
     for (final level in [0, 1, 2]) {
       var size = level == 1 ? 15.0 : 13.0;
       for (final b in _bands.where((b) => b.level == level)) {
-        // Both word forms: switching pavargęs / pavargusi never resizes.
-        for (final each in WordForm.values) {
-          final m = measure100(wheelWord(b.feeling.word.of(each)), style100);
+        // Every form shown: switching pavargęs / pavargusi never resizes.
+        for (final each in b.feeling.word.formsFor(form)) {
+          final m = measure100(wheelWord(each), style100);
           var best = level == 0
               ? fit.centredSize(m.width / 100, _petalSweep, radii[0], radii[1])
               : math.min(
@@ -336,7 +336,7 @@ class PetalLayout extends WheelLayout {
     for (final b in _bands)
       SemanticTarget(
         rect: Rect.fromCenter(center: b.anchor, width: 48, height: 48),
-        label: sentenceCase(b.feeling.word.of(form)),
+        label: sentenceCase(b.feeling.word.spoken(form)),
         familyId: model.petals[b.petal].family.id,
         hit: PetalHit(
           model.petals[b.petal].family.id,
@@ -352,7 +352,7 @@ class PetalLayout extends WheelLayout {
           width: math.max(48, d.rect.width),
           height: 48,
         ),
-        label: sentenceCase(d.dyad.feeling.word.of(form)),
+        label: sentenceCase(d.dyad.feeling.word.spoken(form)),
         familyId: model.petals[d.dyad.a].family.id,
         hit: DyadHit(
           model.petals[d.dyad.a].family.id,

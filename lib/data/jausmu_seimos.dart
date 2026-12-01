@@ -21,6 +21,8 @@ final SunburstWheel jausmuSeimos = buildSunburst(
       'Ratas, kuriame yra ir meilė. Žodžius į šeimas sudėjo patys žmonės.',
   hint: 'Jausmai gyvena šeimomis. Rask žodį, kuris šiandien tavo.',
   src: 'vppc',
+  // Meilė at the top reads like Džiaugsmas beside it.
+  topReadsLikeRight: true,
   families: [
     F(
       name: const LtWord.noun('meilė'),

@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:emociju_ratas/data/energija.dart';
 import 'package:emociju_ratas/data/jausmu_seimos.dart';
 import 'package:emociju_ratas/data/models.dart';
 import 'package:emociju_ratas/data/plutchik.dart';
 import 'package:emociju_ratas/theme/colors.dart';
 import 'package:emociju_ratas/wheel/circumplex_layout.dart';
+import 'package:emociju_ratas/wheel/geometry.dart';
 import 'package:emociju_ratas/wheel/petal_layout.dart';
 import 'package:emociju_ratas/wheel/sunburst_layout.dart';
 import 'package:emociju_ratas/wheel/wheel_layout.dart';
@@ -103,6 +106,13 @@ void main() {
       }
       // "Ilgesys" used to read the other way from the rest of Meilė.
       expectOneWayPerFamily(layout, jausmuSeimos);
+      // Meilė at the top reads like Džiaugsmas beside it: outward.
+      for (final r in jausmuSeimos.roots.take(2)) {
+        final seg = layout.segmentOf(r.core.id);
+        final rot = layout.labelRotationOf(r.core.id)!;
+        final turn = normalize(rot - (seg.start + seg.sweep / 2));
+        expect(turn, closeTo(1.5 * math.pi, 1e-6), reason: r.family.id);
+      }
     });
   }
 

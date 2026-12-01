@@ -1,21 +1,21 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../copy/strings.dart';
 import '../data/models.dart';
 import '../theme/colors.dart';
-import '../theme/motion.dart';
 import '../theme/tokens.dart';
 import 'wheel_layout.dart';
 import 'wheel_painters.dart';
 import 'wheel_targets.dart';
 
-/// Zoom state shared between the wheel and the "Atstatyti" button, which
-/// lives low on the screen next to the other buttons.
+/// Whether the wheel is zoomed in, for the parts of the screen that step
+/// aside while it is (the question on top, the pinch hint). There is no
+/// button to zoom back out: two fingers pinch the wheel whole again.
 class WheelZoom extends ChangeNotifier {
   bool _zoomed = false;
-  VoidCallback? _reset;
 
   bool get zoomed => _zoomed;
 
@@ -23,54 +23,6 @@ class WheelZoom extends ChangeNotifier {
     if (value == _zoomed) return;
     _zoomed = value;
     notifyListeners();
-  }
-
-  /// Animates the wheel back to its full view.
-  void reset() => _reset?.call();
-}
-
-/// "Atstatyti": a round icon that shows only while the wheel is zoomed in.
-/// The word lives in the tooltip and for screen readers.
-class ResetZoomButton extends StatelessWidget {
-  const ResetZoomButton({super.key, required this.zoom, this.size = 56});
-
-  final WheelZoom zoom;
-  final double size;
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.of(context);
-    final motion = Motion.of(context);
-    return ListenableBuilder(
-      listenable: zoom,
-      builder: (context, _) => AnimatedSwitcher(
-        duration: motion.short,
-        switchInCurve: Motion.ease,
-        switchOutCurve: Motion.ease,
-        transitionBuilder: (child, animation) => FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(
-            scale: Tween(begin: 0.85, end: 1.0).animate(animation),
-            child: child,
-          ),
-        ),
-        child: !zoom.zoomed
-            ? const SizedBox.shrink()
-            : IconButton.outlined(
-                key: const ValueKey('reset'),
-                tooltip: S.resetZoom,
-                iconSize: 26,
-                constraints: BoxConstraints.tightFor(width: size, height: size),
-                style: IconButton.styleFrom(
-                  backgroundColor: colors.surface,
-                  foregroundColor: colors.ink,
-                  side: BorderSide(color: colors.outline),
-                ),
-                onPressed: zoom.reset,
-                icon: const Icon(Icons.zoom_out_map_rounded),
-              ),
-      ),
-    );
   }
 }
 
@@ -86,6 +38,7 @@ class WheelView extends StatefulWidget {
     this.zoom,
     this.coverTop,
     this.coverBottomRight = Size.zero,
+    this.coverBottomLeft = Size.zero,
   });
 
   final WheelModel wheel;
@@ -101,21 +54,18 @@ class WheelView extends StatefulWidget {
   /// never runs under them.
   final Size coverBottomRight;
 
-  /// Reports zoom and accepts "Atstatyti" from outside.
+  /// The button over the bottom left corner (settings).
+  final Size coverBottomLeft;
+
+  /// Reports whether the wheel is zoomed in.
   final WheelZoom? zoom;
 
   @override
   State<WheelView> createState() => WheelViewState();
 }
 
-class WheelViewState extends State<WheelView>
-    with SingleTickerProviderStateMixin {
+class WheelViewState extends State<WheelView> {
   final _controller = TransformationController();
-  late final AnimationController _reset = AnimationController(
-    vsync: this,
-    duration: const Duration(milliseconds: 450),
-  );
-  Animation<Matrix4>? _resetAnimation;
 
   WheelLayout? _layout;
   Object? _layoutKey;
@@ -127,12 +77,7 @@ class WheelViewState extends State<WheelView>
   @override
   void initState() {
     super.initState();
-    widget.zoom?._reset = _resetZoom;
     _controller.addListener(_onTransform);
-    _reset.addListener(() {
-      final a = _resetAnimation;
-      if (a != null) _controller.value = a.value;
-    });
   }
 
   @override
@@ -145,29 +90,13 @@ class WheelViewState extends State<WheelView>
 
   @override
   void dispose() {
-    if (widget.zoom?._reset == _resetZoom) widget.zoom?._reset = null;
     _controller.dispose();
-    _reset.dispose();
     _layout?.dispose();
     super.dispose();
   }
 
   void _onTransform() {
     widget.zoom?._set(_controller.value.getMaxScaleOnAxis() > 1.02);
-  }
-
-  void _resetZoom() {
-    final motion = Motion.of(context);
-    if (motion.reduced) {
-      _controller.value = Matrix4.identity();
-      return;
-    }
-    _reset.duration = motion.long;
-    _resetAnimation = Matrix4Tween(
-      begin: _controller.value,
-      end: Matrix4.identity(),
-    ).animate(CurvedAnimation(parent: _reset, curve: Motion.easeInOut));
-    _reset.forward(from: 0);
   }
 
   WheelLayout _layoutFor(double side, AppColors colors, double coreScale) {
@@ -212,20 +141,31 @@ class WheelViewState extends State<WheelView>
               children: [
                 Positioned.fromRect(
                   rect: rect,
-                  child: Stack(
-                    children: [
-                      RepaintBoundary(
-                        child: CustomPaint(
-                          size: rect.size,
-                          isComplex: true,
-                          painter: WheelBasePainter(
-                            layout: layout,
-                            zoomStep: 1,
+                  // Hold a finger on a word to copy it; pinch and drag
+                  // still move the wheel.
+                  child: GestureDetector(
+                    behavior: HitTestBehavior.opaque,
+                    // Screen readers copy word by word (WheelTargets).
+                    excludeFromSemantics: true,
+                    onLongPressStart: (d) {
+                      final id = layout.hitTest(d.localPosition)?.feelingId;
+                      if (id != null) copyWord(id);
+                    },
+                    child: Stack(
+                      children: [
+                        RepaintBoundary(
+                          child: CustomPaint(
+                            size: rect.size,
+                            isComplex: true,
+                            painter: WheelBasePainter(
+                              layout: layout,
+                              zoomStep: 1,
+                            ),
                           ),
                         ),
-                      ),
-                      WheelTargets(layout: layout),
-                    ],
+                        WheelTargets(layout: layout, onCopy: copyWord),
+                      ],
+                    ),
                   ),
                 ),
               ],
@@ -263,6 +203,26 @@ class WheelViewState extends State<WheelView>
     );
   }
 
+  /// Copies a word as it is shown (in the chosen form, lower case) and says
+  /// which one, since a copied word on a picture leaves no visible trace.
+  @visibleForTesting
+  Future<void> copyWord(String feelingId) async {
+    final feeling = widget.wheel.feeling(feelingId);
+    if (feeling == null) return;
+    final word = feeling.word.of(widget.form);
+    await Clipboard.setData(ClipboardData(text: word));
+    HapticFeedback.selectionClick();
+    if (!mounted) return;
+    ScaffoldMessenger.maybeOf(context)
+      ?..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          duration: const Duration(seconds: 2),
+          content: Text('${S.copied}: $word'),
+        ),
+      );
+  }
+
   /// Where the full wheel goes in [space]: as large as fits, centred, and
   /// lifted only as much as needed to stay clear of the corner buttons.
   Rect? _placeWheel(Size space) {
@@ -272,22 +232,36 @@ class WheelViewState extends State<WheelView>
     if (side < 40) return null;
     final left = ((space.width - side) / 2).floorToDouble();
     var top = ((space.height - side) / 2).floorToDouble();
-    final corner = widget.coverBottomRight;
-    if (corner != Size.zero) {
+    final right = widget.coverBottomRight;
+    final leftCorner = widget.coverBottomLeft;
+    final boxes = [
+      if (right != Size.zero)
+        Rect.fromLTRB(
+          space.width - right.width,
+          space.height - right.height,
+          space.width,
+          space.height,
+        ),
+      if (leftCorner != Size.zero)
+        Rect.fromLTRB(
+          0,
+          space.height - leftCorner.height,
+          leftCorner.width,
+          space.height,
+        ),
+    ];
+    if (boxes.isNotEmpty) {
       final r = side / 2;
-      final box = Rect.fromLTRB(
-        space.width - corner.width,
-        space.height - corner.height,
-        space.width,
-        space.height,
-      );
       bool clear(double t) {
         final c = Offset(left + r, t + r);
-        final nearest = Offset(
-          c.dx.clamp(box.left, box.right),
-          c.dy.clamp(box.top, box.bottom),
-        );
-        return (nearest - c).distance >= r + 4;
+        for (final box in boxes) {
+          final nearest = Offset(
+            c.dx.clamp(box.left, box.right),
+            c.dy.clamp(box.top, box.bottom),
+          );
+          if ((nearest - c).distance < r + 4) return false;
+        }
+        return true;
       }
 
       while (top > 0 && !clear(top)) {

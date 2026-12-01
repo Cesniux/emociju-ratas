@@ -7,9 +7,9 @@
 // design/WORDS.md for review:
 // - spelling: "smalus" → smalsus, "miegustas" → mieguistas,
 //   "frustuotas" → frustruotas, "pažeista" → pažeistas / pažeista;
-// - placement: in the picture "vienišas" and "pažeidžiamas" sit under
-//   Pasibjaurėjimas; Roberts' wheel has them under sadness, so they are
-//   under Liūdesys here.
+// - placement: as in the picture, "vienišas" and "pažeidžiamas" sit under
+//   Pasibjaurėjimas (Roberts' wheel has them under sadness). This also
+//   gives the long name Pasibjaurėjimas a wider slice.
 // English glosses (`en`) are Roberts' words, for review only.
 
 import 'models.dart';
@@ -156,6 +156,14 @@ final SunburstWheel jausmuRatas = buildSunburst(
           _w('bejėgis', 'bejėgė', 'Powerless'),
           _w('sielvartaujantis', 'sielvartaujanti', 'Grief'),
         ]),
+      ],
+    ),
+    F(
+      name: const LtWord.noun('pasibjaurėjimas'),
+      hue: FamilyHue.mauve,
+      en: 'Disgusted',
+      signal: 'Saugo nuo to, kas atrodo žalinga, nešvaru ar nepriimtina.',
+      children: [
         _w(
           'pažeidžiamas',
           'pažeidžiama',
@@ -164,7 +172,7 @@ final SunburstWheel jausmuRatas = buildSunburst(
             _w('trapus', 'trapi', 'Fragile'),
             _w('silpnas', 'silpna', 'Victimised'),
           ],
-          'Paveiksle po Pasibjaurėjimu, o Roberts rate po liūdesiu.',
+          'Kaip paveiksle; Roberts rate po liūdesiu.',
         ),
         _w(
           'vienišas',
@@ -174,16 +182,8 @@ final SunburstWheel jausmuRatas = buildSunburst(
             _w('apleistas', 'apleista', 'Abandoned'),
             _w('ignoruojamas', 'ignoruojama', 'Isolated'),
           ],
-          'Paveiksle po Pasibjaurėjimu, o Roberts rate po liūdesiu.',
+          'Kaip paveiksle; Roberts rate po liūdesiu.',
         ),
-      ],
-    ),
-    F(
-      name: const LtWord.noun('pasibjaurėjimas'),
-      hue: FamilyHue.mauve,
-      en: 'Disgusted',
-      signal: 'Saugo nuo to, kas atrodo žalinga, nešvaru ar nepriimtina.',
-      children: [
         _w('atmetantis', 'atmetanti', 'Repelled', [
           _w('abejojantis', 'abejojanti', 'Hesitant'),
           _w('pasibaisėjęs', 'pasibaisėjusi', 'Horrified'),

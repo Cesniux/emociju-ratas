@@ -62,7 +62,7 @@ Measured: ink on any tint ≥ 4.7:1 (both themes); `test/theme/contrast_test.dar
 | Body (reading page) | Nunito | 17 / 1.5 | 400 |
 | Label (buttons) | Nunito | 16 / 1.25 | 700 |
 | Small (hints, sources) | Nunito | 14 / 1.4 | 400 |
-| Wheel family names | Nunito | one fitted size, never broken, in the middle of the slice; ≈ 1.2× the other words | 900 |
+| Wheel family names | Nunito | one fitted size, never broken; straight along the radius, in the middle of the slice; ≈ 1.2× the other words | 900 |
 | Wheel middle/outer words | Nunito | one fitted size for both rings, always shown (pinch to read) | 800 |
 
 Nunito static instances (400–900) cut from the variable font and subset to Latin + Latin
@@ -74,9 +74,8 @@ system text size; the painted wheel does not (its core may grow up to 1.3×).
 
 ## Space, shape, size
 - Spacing scale (dp): 4, 8, 12, 16, 24, 32, 48.
-- Radius: chip = stadium, card 20, sheet 28. Ring wheels (Jausmų ratas, Jausmų šeimos): words
-  parted by thin lines ≈ 0.4% of the radius (0.75–1.5 dp), segment corners 1 dp. Plutchik's
-  flower: gaps ≈ 0.8% of the radius (1.5–3 dp), corners 3 dp.
+- Radius: chip = stadium, card 20, sheet 28, wheel segment corners ≤ 4 (outer words 3), gap
+  between segments ≈ 0.8% of the radius (1.5–3 dp): the words sit in soft "pills".
 - Touch targets ≥ 48 × 48 dp, ≥ 8 dp apart. The wheel fills the width (tablets too); sheets max
   640 dp wide.
 
@@ -85,18 +84,21 @@ system text size; the painted wheel does not (its core may grow up to 1.3×).
 |---|---|---|---|
 | `short` | 250 ms | easeOutCubic | chip select, fades |
 | `medium` | 350 ms | easeOutCubic | sheet, page fade + 4% rise |
-| `long` | 450 ms | easeInOutCubic | zoom reset |
-No bounce, no looping animation. **Reduced motion** (`MediaQuery.disableAnimationsOf` on Android
+| `long` | 450 ms | easeInOutCubic | (spare) |
+No bounce, no looping animation. The pinch card's two fingers open three times over 4.5 s, then
+rest. **Reduced motion** (`MediaQuery.disableAnimationsOf` on Android
 or `accessibilityFeatures.reduceMotion` on iOS) → every duration is zero.
 
 ## Components (summary)
 | Component | Variants / states | Accessibility |
 |---|---|---|
-| Corner buttons | bottom right, for the right thumb: the flower (64 dp) opens the wheel drawer "Pasirink emocijų ratą"; "?" (56 dp) just left of it opens "Kaip naudotis"; "Atstatyti" (56 dp) appears above the flower only while zoomed | tooltips "Keisti ratą", "Kaip naudotis", "Atstatyti" |
-| Heading | "Kaip dabar jautiesi?", the wheel's hint (first opening, then every third) and the gear; fades away while the wheel is zoomed in | header; hidden from screen readers while faded |
-| Reading pages | "Kaip naudotis": how-to card, the "why" tile, help lines. "Kodėl emocijų ratas gali būti naudingas?": six numbered fold cards, then "Apie programėlę" and "Šaltiniai"; "Grįžti" at the bottom of both | page title is the first header |
+| Corner buttons | at the bottom, all level: settings (48 dp) at the left, 24 dp in from the edge, opens "Nustatymai"; at the right, for the thumb, "?" (56 dp) opens "Kaip naudotis" and the flower (64 dp) opens the wheel drawer "Pasirink emocijų ratą". No zoom-out button: two fingers zoom back out | tooltips "Nustatymai", "Kaip naudotis", "Keisti ratą" |
+| Pinch card | surface card, outline, radius 20, soft shadow, centred under the wheel above the buttons; sunken circle with the pinch icon, "Priartink ratą dviem pirštais" (title small) and how to zoom in and out (body, muted). First openings only: goes at the first touch, never again once the wheel is zoomed (at most three openings) | lets every touch through; hidden from screen readers, who reach every word without zooming |
+| Heading | "Kaip dabar jautiesi?" and the wheel's hint (first opening, then every third); fades away while the wheel is zoomed in; selectable | header; hidden from screen readers while faded |
+| Reading pages | "Grįžti" at the bottom, 60 dp tall, ink edge 1.5 dp, 17 sp ExtraBold. "Kaip naudotis": how-to card, the "why" tile, help lines, then fold cards "Apie programėlę" and "Šaltiniai" (their one place; every source number opens them). "Kodėl emocijų ratas gali būti naudingas?": six numbered fold cards; "Grįžti" at the bottom of both | page title is the first header |
 | Why tile | book icon, title, "Šeši trumpi skyreliai…", chevron; ink border 1.5 dp so it reads as a door | one button with title and lead |
-| Fold card | closed: number, title, first sentence (2 lines max, muted), chevron; open: the whole card at full width, then "Toliau: …" (or "Grįžti prie rato" after the last). One open at a time; an opened card scrolls its title to the top | one button "title. first sentence" with a folded / open hint |
-| Settings | gear icon top right of home; drawer with word form and colours (light, dark, like the phone) | tooltip "Nustatymai" |
+| Fold card | closed: number, title, first sentence (2 lines max, muted), chevron; open: the whole card at full width. One open at a time; an opened card scrolls its title to the top. All chapters start folded | one button "title. first sentence" with a folded / open hint |
+| Settings | gear in the bottom left corner; drawer with word form (pavargęs, pavargusi, or both "pavargęs(-usi)") and colours (like the phone, the default; light; dark) | tooltip "Nustatymai"; word forms are radio buttons |
+| Copying | reading pages, drawers and the home question are selectable (hold a finger on text: handles and "Kopijuoti" appear); the hidden half of a fold card is never selectable; a long press on a wheel word copies it and shows "Nukopijuota: …" | screen readers: "Kopijuoti" action on every wheel word |
 | Text button (ink) | idle, pressed, focus | ≥ 48 dp, label always visible |
 | Wheel | base + highlight overlay | one read-only semantic node per word, clockwise; Lithuanian locale |

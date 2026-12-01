@@ -263,7 +263,7 @@ class CircumplexLayout extends WheelLayout {
           width: math.max(48, _pills[i].rect.width),
           height: 48,
         ),
-        label: sentenceCase(_pills[i].placed.feeling.word.of(form)),
+        label: sentenceCase(_pills[i].placed.feeling.word.spoken(form)),
         familyId: model.quadrants[_pills[i].quadrant].id,
         hit: CircumplexHit(
           model.quadrants[_pills[i].quadrant].id,

@@ -2,9 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
-import '../data/models.dart';
 import '../theme/colors.dart';
-import '../theme/palette.dart';
 
 /// The app's own mark: eight soft petals in the feeling colours, the same
 /// flower as the launcher icon (design/generate.mjs). Used as the button that
@@ -26,39 +24,43 @@ class _FlowerPainter extends CustomPainter {
 
   final AppColors c;
 
-  /// Plutchik's order clockwise from 12, as in the launcher icon.
-  static const _hues = [
-    FamilyHue.yellow,
-    FamilyHue.sage,
-    FamilyHue.green,
-    FamilyHue.sky,
-    FamilyHue.blue,
-    FamilyHue.mauve,
-    FamilyHue.clay,
-    FamilyHue.orange,
+  /// The launcher icon's colours, Plutchik's order clockwise from 12: the
+  /// wheel's tints, a little brighter (design/generate.mjs).
+  static const _petals = [
+    Color(0xFFF2B700),
+    Color(0xFF98C660),
+    Color(0xFF58B68C),
+    Color(0xFF61C2DA),
+    Color(0xFF7EA6E4),
+    Color(0xFFBA91D7),
+    Color(0xFFF17353),
+    Color(0xFFFD9400),
   ];
 
   @override
   void paint(Canvas canvas, Size size) {
     final dark = c.brightness == Brightness.dark;
-    // The launcher icon's petal on a 1024 canvas; its tip reaches r 417.
-    final s = size.shortestSide / 2 / 417;
+    // The launcher icon's petal on a 1024 canvas; its tip reaches r 442.
+    final s = size.shortestSide / 2 / 442;
     canvas.save();
     canvas.translate(size.width / 2, size.height / 2);
     canvas.scale(s);
     canvas.translate(-512, -512);
     final petal = Path()
-      ..moveTo(512, 470)
-      ..cubicTo(396, 430, 402, 175, 512, 95)
-      ..cubicTo(622, 175, 628, 430, 512, 470)
+      ..moveTo(512, 418)
+      ..cubicTo(488, 380, 430, 300, 414, 236)
+      ..cubicTo(396, 160, 446, 74, 512, 70)
+      ..cubicTo(578, 74, 628, 160, 610, 236)
+      ..cubicTo(594, 300, 536, 380, 512, 418)
       ..close();
+    // Thin gaps in the button's own colour.
     final edge = Paint()
       ..color = c.surface
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 30
+      ..strokeWidth = 24
       ..strokeJoin = StrokeJoin.round;
-    for (var i = 0; i < _hues.length; i++) {
-      var colour = Palette.fill(_hues[i], Tier.strong, Brightness.light);
+    for (var i = 0; i < _petals.length; i++) {
+      var colour = _petals[i];
       // At night the petals stay soft: a little of the evening mixed in.
       if (dark) colour = Color.lerp(colour, c.surface, 0.18)!;
       canvas.save();
@@ -69,14 +71,14 @@ class _FlowerPainter extends CustomPainter {
       canvas.drawPath(petal, edge);
       canvas.restore();
     }
-    canvas.drawCircle(const Offset(512, 512), 120, Paint()..color = c.surface);
+    canvas.drawCircle(const Offset(512, 512), 96, Paint()..color = c.surface);
     canvas.drawCircle(
       const Offset(512, 512),
-      120,
+      96,
       Paint()
         ..color = c.outline
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 22,
+        ..strokeWidth = 20,
     );
     canvas.restore();
   }

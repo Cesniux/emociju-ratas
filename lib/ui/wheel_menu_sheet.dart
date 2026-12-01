@@ -30,33 +30,35 @@ class WheelMenuSheet extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     return ListenableBuilder(
       listenable: settings,
-      builder: (context, _) => SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(
-          Space.l,
-          0,
-          Space.l,
-          Space.xl + MediaQuery.paddingOf(context).bottom,
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(S.wheelMenuTitle, style: text.titleLarge),
-            ),
-            const SizedBox(height: Space.l),
-            for (final wheel in allWheels) ...[
-              _WheelCard(
-                wheel: wheel,
-                selected: wheel.id == settings.wheelId,
-                onTap: () {
-                  settings.selectWheel(wheel.id);
-                  Navigator.of(context).maybePop();
-                },
+      builder: (context, _) => SelectionArea(
+        child: SingleChildScrollView(
+          padding: EdgeInsets.fromLTRB(
+            Space.l,
+            0,
+            Space.l,
+            Space.xl + MediaQuery.paddingOf(context).bottom,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(S.wheelMenuTitle, style: text.titleLarge),
               ),
-              const SizedBox(height: Space.s),
+              const SizedBox(height: Space.l),
+              for (final wheel in allWheels) ...[
+                _WheelCard(
+                  wheel: wheel,
+                  selected: wheel.id == settings.wheelId,
+                  onTap: () {
+                    settings.selectWheel(wheel.id);
+                    Navigator.of(context).maybePop();
+                  },
+                ),
+                const SizedBox(height: Space.s),
+              ],
             ],
-          ],
+          ),
         ),
       ),
     );

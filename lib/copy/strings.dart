@@ -9,11 +9,18 @@ abstract final class S {
   static const changeWheel = 'Keisti ratą';
   static const settings = 'Nustatymai';
   static const back = 'Grįžti';
-  static const resetZoom = 'Atstatyti';
+  static const copy = 'Kopijuoti';
+  static const copied = 'Nukopijuota';
+  static const pinchTitle = 'Priartink ratą dviem pirštais';
+  static const pinchBody =
+      'Išskėsk pirštus, kad žodžiai padidėtų. Suglausk, kad vėl matytum '
+      'visą ratą.';
 
   // Word form
   static const formMasculine = 'pavargęs';
   static const formFeminine = 'pavargusi';
+  static const formBoth = 'pavargęs(-usi)';
+  static const formBothNote = 'Abi formos kartu, jei netinka nė viena.';
 
   // Wheel menu
   static const wheelMenuTitle = 'Pasirink emocijų ratą';
@@ -30,8 +37,11 @@ abstract final class S {
   static const whyTitle = 'Kodėl emocijų ratas gali būti naudingas?';
   static const whyLead = 'Šeši trumpi skyreliai apie tai, ką rodo tyrimai.';
   static const whyHowToRead = 'Skaityk iš eilės arba rinkis, kas įdomu.';
-  static const next = 'Toliau';
-  static const backToWheel = 'Grįžti prie rato';
+  static const contactEmail = 'domantas.cesna@gmail.com';
+  static const authorsNote =
+      'Jei čia naudojami lietuviški žodžiai, vertimai ar tekstai yra jūsų ar '
+      'jūsų organizacijos ir nesutinkate, kad jie čia būtų, parašykite. '
+      'Mielai atsakysiu ir viską sutvarkysiu.';
   static const readingNote =
       'Tekstas paremtas tyrimais, bet nepakeičia specialisto pagalbos.';
   static const openSite = 'Atidaryti svetainę';

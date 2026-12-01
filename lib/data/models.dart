@@ -3,8 +3,10 @@
 
 import 'dart:math' as math;
 
-/// Grammatical form used for gendered Lithuanian words.
-enum WordForm { masculine, feminine }
+/// Grammatical form used for gendered Lithuanian words. [both] writes the
+/// two together, the way inclusive Lithuanian texts do: "pavargęs(-usi)",
+/// for anyone neither form fits.
+enum WordForm { masculine, feminine, both }
 
 /// A Lithuanian word. Adjectives and participles carry both grammatical forms
 /// (vienišas / vieniša); nouns have one.
@@ -16,7 +18,38 @@ final class LtWord {
   final String feminine;
 
   bool get isGendered => masculine != feminine;
-  String of(WordForm form) => form == WordForm.feminine ? feminine : masculine;
+
+  String of(WordForm form) => switch (form) {
+    WordForm.masculine => masculine,
+    WordForm.feminine => feminine,
+    WordForm.both => both,
+  };
+
+  /// Both forms in one: "pavargęs" + "pavargusi" → "pavargęs(-usi)",
+  /// "vienišas" + "vieniša" → "vienišas(-a)". A noun stays as it is.
+  String get both {
+    if (!isGendered) return masculine;
+    var p = 0;
+    while (p < masculine.length &&
+        p < feminine.length &&
+        masculine[p] == feminine[p]) {
+      p++;
+    }
+    // Keep a letter of the feminine ending: "pasitikintis(-i)".
+    if (p >= feminine.length) p = feminine.length - 1;
+    return '$masculine(-${feminine.substring(p)})';
+  }
+
+  /// How a screen reader should say the word: "pavargęs arba pavargusi"
+  /// rather than the brackets.
+  String spoken(WordForm form) => form == WordForm.both && isGendered
+      ? '$masculine arba $feminine'
+      : of(form);
+
+  /// The forms a layout must make room for: both single forms, so switching
+  /// between them never moves anything, or the joined form.
+  List<String> formsFor(WordForm form) =>
+      form == WordForm.both ? [both] : [masculine, feminine];
 }
 
 /// Calm hue families (resolved to colours in `lib/theme/palette.dart`).
@@ -158,9 +191,15 @@ final class SunburstWheel extends WheelModel {
     required super.whenToUse,
     required super.hint,
     required this.roots,
+    this.topReadsLikeRight = false,
   });
 
   final List<SunburstRoot> roots;
+
+  /// The family at 12 o'clock reads the way the family to its right does
+  /// (outward), so turning from that family to it needs no head turn.
+  /// Otherwise it reads like the left side (inward).
+  final bool topReadsLikeRight;
 
   @override
   List<Family> get families => [for (final r in roots) r.family];
@@ -394,6 +433,7 @@ SunburstWheel buildSunburst({
   required String hint,
   required String src,
   required List<F> families,
+  bool topReadsLikeRight = false,
 }) {
   final familySlugs = <String>{};
   final roots = <SunburstRoot>[];
@@ -446,5 +486,6 @@ SunburstWheel buildSunburst({
     whenToUse: whenToUse,
     hint: hint,
     roots: roots,
+    topReadsLikeRight: topReadsLikeRight,
   );
 }

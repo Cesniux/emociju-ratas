@@ -102,7 +102,8 @@ const guideCards = <GuideCard>[
     kind: CardKind.steps,
     paragraphs: [
       'Sustok akimirkai. Kelis kartus lėtai įkvėpk ir iškvėpk.',
-      'Pradėk nuo vidurio: kuri spalva arčiausiai to, ką dabar jauti?',
+      'Pradėk nuo vidurio: kuri spalva ar žodis arčiausiai to, ką dabar '
+          'jauti?',
       'Eik link krašto: ten tikslesni žodžiai. Jei jie smulkūs, priartink '
           'ratą dviem pirštais.',
       'Rask žodį, kuris tinka. Jei tinka keli, tai irgi gerai.',
@@ -166,7 +167,7 @@ const guideCards = <GuideCard>[
     title: 'Tikslesnis žodis gali padėti',
     paragraphs: [
       'Žmonės, kurie jausmus skiria smulkiau (ne tik „blogai“, bet '
-          '„nusivylimas“ ar „vienatvė“), stiprius jausmus dažniau bando '
+          '„nusivylęs“ ar „vieniša“), stiprius jausmus dažniau bando '
           'tvarkyti, ir jiems tai sekasi geriau.',
       'Patyrę stresą, jie rečiau griebiasi to, kas kenkia, pavyzdžiui, '
           'alkoholio ar pykčio protrūkių. Paaugliams, kurie nemalonius '
@@ -276,21 +277,20 @@ const guideCards = <GuideCard>[
       'lindquist2015',
     ],
   ),
-  // Huckvale 2019: data went to third parties from 33 of 36 top apps for
-  // depression and smoking cessation. What is stored: lib/state/.
+  // What is stored: lib/state/.
   GuideCard(
     id: 'apie',
     title: 'Apie programėlę',
     kind: CardKind.about,
     paragraphs: [
+      'Programėlė nemokama ir kuriama geram tikslui: kad daugiau žmonių '
+          'galėtų atpažinti ir pavadinti savo jausmus.',
       'Niekas neišeina iš telefono: nėra paskyros, sekimo ar reklamų. '
-          'Programėlė prisimena tik paskutinį ratą, žodžių formą, spalvas ir '
-          'kiek kartų ji buvo atidaryta.',
-      'Tai svarbu: viename tyrime net 33 iš 36 populiarių programėlių '
-          'depresijai ir rūkymui mesti siuntė duomenis kitoms įmonėms.',
+          'Programėlė prisimena tik paskutinį ratą, žodžių formą, spalvas, '
+          'kiek kartų ji buvo atidaryta ir ar jau parodė, kaip priartinti '
+          'ratą.',
       'Žodžiai paimti iš esamų lietuviškų emocijų ratų ir jausmų sąrašų:',
     ],
-    refs: ['huckvale2019'],
   ),
 ];
 
@@ -564,13 +564,6 @@ const references = <Reference>[
         'language in emotion: predictions from psychological constructionism. '
         'Frontiers in Psychology, 6, 444.',
     doi: '10.3389/fpsyg.2015.00444',
-  ),
-  Reference(
-    'huckvale2019',
-    'Huckvale, K., Torous, J., Larsen, M. E. (2019). Assessment of the data '
-        'sharing and privacy practices of smartphone apps for depression and '
-        'smoking cessation. JAMA Network Open, 2(4), e192542.',
-    doi: '10.1001/jamanetworkopen.2019.2542',
   ),
 ];
 

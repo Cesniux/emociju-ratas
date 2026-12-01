@@ -4,7 +4,7 @@ Sugeneruota iš `lib/data/` (`dart run tool/print_wheels.dart`). Kiekvienas žod
 
 ## Jausmų ratas
 
-Pokalbių gidas, pagal G. Roberts ir G. Willcox. Kasdien: nuo bendro jausmo iki tikslaus žodžio.
+Pokalbių gidas, pagal G. Roberts ir G. Willcox. Kasdienai. Nuo bendro jausmo pamažu iki tikslaus žodžio.
 
 | Lygis | Vyr. | Mot. | EN | Šaltinis | Pastaba |
 |---|---|---|---|---|---|
@@ -74,13 +74,13 @@ Pokalbių gidas, pagal G. Roberts ir G. Willcox. Kasdien: nuo bendro jausmo iki 
 | vidurys | neviltyje | · | Despair | Pokalbių gidas |  |
 | kraštas | bejėgis | bejėgė | Powerless | Pokalbių gidas |  |
 | kraštas | sielvartaujantis | sielvartaujanti | Grief | Pokalbių gidas |  |
-| vidurys | pažeidžiamas | pažeidžiama | Vulnerable | Pokalbių gidas | Paveiksle po Pasibjaurėjimu, o Roberts rate po liūdesiu. |
+| **šeima** | pasibjaurėjimas | · | Disgusted | Pokalbių gidas |  |
+| vidurys | pažeidžiamas | pažeidžiama | Vulnerable | Pokalbių gidas | Kaip paveiksle; Roberts rate po liūdesiu. |
 | kraštas | trapus | trapi | Fragile | Pokalbių gidas |  |
 | kraštas | silpnas | silpna | Victimised | Pokalbių gidas |  |
-| vidurys | vienišas | vieniša | Lonely | Pokalbių gidas | Paveiksle po Pasibjaurėjimu, o Roberts rate po liūdesiu. |
+| vidurys | vienišas | vieniša | Lonely | Pokalbių gidas | Kaip paveiksle; Roberts rate po liūdesiu. |
 | kraštas | apleistas | apleista | Abandoned | Pokalbių gidas |  |
 | kraštas | ignoruojamas | ignoruojama | Isolated | Pokalbių gidas |  |
-| **šeima** | pasibjaurėjimas | · | Disgusted | Pokalbių gidas |  |
 | vidurys | atmetantis | atmetanti | Repelled | Pokalbių gidas |  |
 | kraštas | abejojantis | abejojanti | Hesitant | Pokalbių gidas |  |
 | kraštas | pasibaisėjęs | pasibaisėjusi | Horrified | Pokalbių gidas |  |
@@ -140,7 +140,7 @@ Pokalbių gidas, pagal G. Roberts ir G. Willcox. Kasdien: nuo bendro jausmo iki 
 
 ## Plutchiko gėlė
 
-R. Plutchik, 1980. Kai nori suprasti, kiek stiprus jausmas ir su kuo jis maišosi.
+R. Plutchik, 1980. Kai nori pažiūrėti, kiek stiprus jausmas ir su kuo jis susipynęs.
 
 | Lygis | Vyr. | Mot. | EN | Šaltinis | Pastaba |
 |---|---|---|---|---|---|
@@ -179,7 +179,7 @@ R. Plutchik, 1980. Kai nori suprasti, kiek stiprus jausmas ir su kuo jis maišos
 
 ## Energija ir malonumas
 
-J. Russell, 1980. Kai žodžio dar nėra: pradėk nuo kūno.
+J. Russell, 1980. Kai žodžio dar nėra. Pradėk nuo to, ką jauti kūne.
 
 | Lygis | Vyr. | Mot. | EN | Šaltinis | Pastaba |
 |---|---|---|---|---|---|
@@ -205,7 +205,7 @@ J. Russell, 1980. Kai žodžio dar nėra: pradėk nuo kūno.
 
 ## Jausmų šeimos
 
-P. Shaver ir kt., 1987; W. G. Parrott, 2001. Su meile: kaip žmonės patys grupuoja jausmų žodžius.
+P. Shaver ir kt., 1987; W. G. Parrott, 2001. Ratas, kuriame yra ir meilė. Žodžius į šeimas sudėjo patys žmonės.
 
 | Lygis | Vyr. | Mot. | EN | Šaltinis | Pastaba |
 |---|---|---|---|---|---|
@@ -274,8 +274,8 @@ P. Shaver ir kt., 1987; W. G. Parrott, 2001. Su meile: kaip žmonės patys grupu
 
 - Jausmų ratas: **smalsus**. Paveiksle parašyta „smalus“.
 - Jausmų ratas: **mieguistas**. Paveiksle parašyta „miegustas“.
-- Jausmų ratas: **pažeidžiamas**. Paveiksle po Pasibjaurėjimu, o Roberts rate po liūdesiu.
-- Jausmų ratas: **vienišas**. Paveiksle po Pasibjaurėjimu, o Roberts rate po liūdesiu.
+- Jausmų ratas: **pažeidžiamas**. Kaip paveiksle; Roberts rate po liūdesiu.
+- Jausmų ratas: **vienišas**. Kaip paveiksle; Roberts rate po liūdesiu.
 - Jausmų ratas: **frustruotas**. Paveiksle parašyta „frustuotas“.
 - Jausmų ratas: **pažeistas**. Paveiksle parašyta „pažeista“.
 - Plutchiko gėlė: **priėmimas**. Paveiksle „susitaikymas“.

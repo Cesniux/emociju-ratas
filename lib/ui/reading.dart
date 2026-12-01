@@ -11,7 +11,7 @@ import 'links.dart';
 
 // The pieces of the two reading pages ("Kaip naudotis" and "Kodėl emocijų
 // ratas gali būti naudingas?"): the page itself, open and folding cards,
-// help lines and sources.
+// help lines, "Apie programėlę" and sources.
 
 /// A calm reading page: a title, a column of cards, and "Grįžti" at the
 /// bottom under the thumb (no back arrow up top). Everything is built at
@@ -44,10 +44,18 @@ class ReadingPage extends StatelessWidget {
             Space.s,
             Space.s,
           ),
+          // A clear ink edge and bolder words: easy to find with the thumb.
           child: OutlinedButton.icon(
             style: OutlinedButton.styleFrom(
               minimumSize: const Size.fromHeight(60),
               backgroundColor: c.surface,
+              foregroundColor: c.ink,
+              side: BorderSide(color: c.ink, width: 1.5),
+              textStyle: text.labelLarge?.copyWith(
+                fontSize: 17,
+                fontWeight: FontWeight.w800,
+              ),
+              iconSize: 24,
             ),
             onPressed: () => Navigator.of(context).maybePop(),
             icon: const Icon(Icons.arrow_back_rounded),
@@ -61,36 +69,78 @@ class ReadingPage extends StatelessWidget {
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: Sizes.readingMax),
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(
-                Space.xl,
-                Space.l,
-                Space.xl,
-                Space.xl,
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Semantics(
-                    header: true,
-                    child: Text(title, style: text.headlineSmall),
-                  ),
-                  if (lead case final lead?) ...[
-                    const SizedBox(height: Space.xs),
-                    Text(
-                      lead,
-                      style: text.bodyLarge?.copyWith(color: c.inkMuted),
+            // Hold a finger on any text to select and copy it.
+            child: SelectionArea(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(
+                  Space.xl,
+                  Space.l,
+                  Space.xl,
+                  Space.xl,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(title, style: text.headlineSmall),
                     ),
+                    if (lead case final lead?) ...[
+                      const SizedBox(height: Space.xs),
+                      Text(
+                        lead,
+                        style: text.bodyLarge?.copyWith(color: c.inkMuted),
+                      ),
+                    ],
+                    const SizedBox(height: Space.l),
+                    ...children,
                   ],
-                  const SizedBox(height: Space.l),
-                  ...children,
-                ],
+                ),
               ),
             ),
           ),
         ),
       ),
     );
+  }
+}
+
+/// Fold cards on a reading page: one open at a time, and an opened card's
+/// title moves to the top once the card above it has closed.
+mixin FoldsState<T extends StatefulWidget> on State<T> {
+  /// How many fold cards the page has.
+  int get foldCount;
+
+  late final List<GlobalKey> foldKeys = List.generate(
+    foldCount,
+    (i) => GlobalKey(debugLabel: 'fold $i'),
+  );
+
+  /// The open card, if any.
+  int? openFold;
+
+  void toggleFold(int i) => setState(() => openFold = openFold == i ? null : i);
+
+  /// Opens card [i] from elsewhere on the page. Its title comes up once it
+  /// has opened (the card's `onOpened`), or now if it is open already.
+  void showFold(int i) {
+    if (openFold == i) {
+      revealFold(i);
+    } else {
+      setState(() => openFold = i);
+    }
+  }
+
+  void revealFold(int i) {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final context = foldKeys[i].currentContext;
+      if (!mounted || context == null) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: Motion.of(this.context).medium,
+        curve: Motion.ease,
+      );
+    });
   }
 }
 
@@ -223,6 +273,7 @@ class FoldCard extends StatelessWidget {
                               duration: motion.medium,
                               sizeCurve: Motion.ease,
                               crossFadeState: state,
+                              layoutBuilder: _hiddenUnselectable,
                               firstChild: Padding(
                                 padding: const EdgeInsets.only(top: Space.xs),
                                 child: Text(
@@ -263,6 +314,7 @@ class FoldCard extends StatelessWidget {
             duration: motion.medium,
             sizeCurve: Motion.ease,
             crossFadeState: state,
+            layoutBuilder: _hiddenUnselectable,
             firstChild: const SizedBox(width: double.infinity),
             secondChild: Padding(
               // The whole width of the card: longer, calmer lines.
@@ -278,6 +330,28 @@ class FoldCard extends StatelessWidget {
     );
   }
 }
+
+/// [AnimatedCrossFade]'s own layout, except that the hidden side cannot be
+/// selected. It still lies under the shown text, and a long press there used
+/// to pick its invisible words: "Kopijuoti" appeared with nothing marked.
+Widget _hiddenUnselectable(
+  Widget shown,
+  Key shownKey,
+  Widget hidden,
+  Key hiddenKey,
+) => Stack(
+  clipBehavior: Clip.none,
+  children: [
+    Positioned(
+      key: hiddenKey,
+      left: 0,
+      top: 0,
+      right: 0,
+      child: SelectionContainer.disabled(child: hidden),
+    ),
+    Positioned(key: shownKey, child: shown),
+  ],
+);
 
 /// Everything in a card under its title: steps, paragraphs, help lines,
 /// the wheels, and which sources back it.
@@ -371,7 +445,25 @@ List<Widget> cardBody(
           ),
         );
       }
-      children.add(
+      // Addressed to authors and organisations, so in the polite "jūs".
+      children.addAll([
+        const SizedBox(height: Space.s),
+        Text(S.authorsNote, style: body),
+        Align(
+          alignment: Alignment.centerLeft,
+          child: Semantics(
+            link: true,
+            child: TextButton.icon(
+              onPressed: () => openLink(
+                context,
+                Uri(scheme: 'mailto', path: S.contactEmail),
+                shown: S.contactEmail,
+              ),
+              icon: const Icon(Icons.mail_outline_rounded, size: 20),
+              label: const Text(S.contactEmail),
+            ),
+          ),
+        ),
         Align(
           alignment: Alignment.centerLeft,
           child: TextButton(
@@ -380,7 +472,7 @@ List<Widget> cardBody(
             child: const Text('Šriftų ir programų licencijos'),
           ),
         ),
-      );
+      ]);
     case CardKind.text:
       children.addAll(card.paragraphs.map(paragraph));
   }

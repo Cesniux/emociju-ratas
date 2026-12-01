@@ -12,8 +12,10 @@ class AppSettings extends ChangeNotifier {
       _form = _store.wordForm ?? WordForm.masculine,
       _formChosen = _store.wordForm != null,
       _themeMode = _store.themeMode ?? ThemeMode.system,
-      launch = _store.launchCount + 1 {
+      launch = _store.launchCount + 1,
+      showPinchHint = _store.pinchHints < pinchHintOpenings {
     _store.setLaunchCount(launch);
+    if (showPinchHint) _store.setPinchHints(_store.pinchHints + 1);
   }
 
   final SettingsStore _store;
@@ -27,6 +29,16 @@ class AppSettings extends ChangeNotifier {
   static const hintEvery = 3;
 
   bool get showHint => (launch - 1) % hintEvery == 0;
+
+  /// "Priartink ratą dviem pirštais" shows over the wheel on the first
+  /// openings, until the person zooms once, and at most this many times.
+  static const pinchHintOpenings = 3;
+
+  /// Whether this opening shows how to zoom.
+  final bool showPinchHint;
+
+  /// The person zoomed in: the hint is not needed again.
+  void pinchLearned() => _store.setPinchHints(pinchHintOpenings);
 
   String _wheelId;
   WordForm _form;

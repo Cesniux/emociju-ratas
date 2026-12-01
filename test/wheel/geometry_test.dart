@@ -92,10 +92,11 @@ void main() {
         test('one size for the middle and outer words, family names larger, '
             'nothing squeezed', () {
           expect(layout.middleFont, layout.outerFont);
-          expect(
-            layout.middleFont,
-            greaterThanOrEqualTo(side < 360 ? 4.3 : 5.3),
-          );
+          // Both endings together ("pavargęs(-usi)") are longer words.
+          final floor = form == WordForm.both
+              ? (side < 360 ? 3.8 : 4.9)
+              : (side < 360 ? 4.3 : 5.3);
+          expect(layout.middleFont, greaterThanOrEqualTo(floor));
           expect(
             layout.coreFont,
             greaterThanOrEqualTo(layout.middleFont * 1.15),
@@ -111,13 +112,26 @@ void main() {
           }
         });
 
-        test('family names are whole, one size, in the middle of their '
-            'slice', () {
+        test('family names are whole, one size, straight along the radius '
+            'in the middle of their slice, inside it', () {
           for (final r in jausmuRatas.roots) {
             final id = r.core.id;
             expect(layout.labelLinesOf(id), 1, reason: id);
             expect(layout.labelSizeOf(id), layout.coreFont, reason: id);
             expect(layout.labelPlaceOf(id), closeTo(0.5, 1e-6), reason: id);
+            final seg = layout.segmentOf(id);
+            final mid = seg.start + seg.sweep / 2;
+            final rot = layout.labelRotationOf(id)!;
+            // Along the radius: the baseline is square to the tangent.
+            expect(
+              math.cos(rot - mid).abs(),
+              lessThan(1e-9),
+              reason: '$id runs along the radius',
+            );
+            for (final corner in layout.labelCornersOf(id)) {
+              final hit = layout.hitTest(corner) as SunburstHit?;
+              expect(hit?.feelingId, id, reason: '$id corner $corner');
+            }
           }
         });
 

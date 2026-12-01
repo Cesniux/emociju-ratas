@@ -23,7 +23,7 @@ void main() {
     testWidgets('home $id', (tester) async {
       await pumpApp(
         tester,
-        store: MemorySettingsStore(wheelId: id),
+        store: MemorySettingsStore(wheelId: id, pinchHints: 3),
         pixelRatio: 2,
       );
       await shot(tester, '10-home-$id');
@@ -33,18 +33,28 @@ void main() {
   testWidgets('home on an opening without the hint', (tester) async {
     await pumpApp(
       tester,
-      store: MemorySettingsStore(launchCount: 1),
+      store: MemorySettingsStore(launchCount: 1, pinchHints: 3),
       pixelRatio: 2,
     );
     await shot(tester, '12-home-no-hint');
   });
 
   testWidgets('home dark', (tester) async {
-    await pumpApp(tester, brightness: Brightness.dark, pixelRatio: 2);
+    await pumpApp(
+      tester,
+      store: MemorySettingsStore(pinchHints: 3),
+      brightness: Brightness.dark,
+      pixelRatio: 2,
+    );
     await shot(tester, '11-home-dark');
   });
 
-  testWidgets('zoomed in, with the reset icon', (tester) async {
+  testWidgets('first opening: how to zoom with two fingers', (tester) async {
+    await pumpApp(tester, pixelRatio: 2);
+    await shot(tester, '13-home-pinch-hint');
+  });
+
+  testWidgets('zoomed in: the question steps aside', (tester) async {
     await pumpApp(tester, pixelRatio: 2);
     await tester.pumpAndSettle();
     final viewer = tester.widget<InteractiveViewer>(
@@ -79,23 +89,29 @@ void main() {
     await shot(tester, '40-how-to-top');
     await tester.drag(find.byType(Scrollable).last, const Offset(0, -700));
     await shot(tester, '41-how-to-help');
+    await tester.ensureVisible(find.text('Šaltiniai'));
+    await tester.pumpAndSettle();
+    await shot(tester, '42-how-to-folds');
+    await tester.tap(find.text('Apie programėlę'));
+    await tester.pumpAndSettle();
+    await shot(tester, '43-how-to-about');
+    await tester.ensureVisible(find.text('Šaltiniai'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Šaltiniai'));
+    await tester.pumpAndSettle();
+    await shot(tester, '44-how-to-sources');
   });
 
-  testWidgets('why the wheel can help: the short tour', (tester) async {
+  testWidgets('why the wheel can help: six folded chapters', (tester) async {
     await pumpApp(tester, pixelRatio: 2);
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Kaip naudotis'));
     await tester.pumpAndSettle();
     await tester.ensureVisible(find.byType(WhyTile));
     await tester.tap(find.byType(WhyTile));
-    await shot(tester, '44-why-top');
-    final next = find.textContaining('Toliau:').first;
-    await tester.ensureVisible(next);
-    await tester.pumpAndSettle();
-    await tester.tap(next);
-    await shot(tester, '45-why-next');
-    await tester.drag(find.byType(Scrollable).last, const Offset(0, -9000));
-    await shot(tester, '46-why-bottom');
+    await shot(tester, '45-why-top');
+    await tester.tap(find.text('Kodėl verta pavadinti jausmą'));
+    await shot(tester, '46-why-open');
   });
 
   testWidgets('tablet', (tester) async {
