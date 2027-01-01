@@ -15,6 +15,7 @@ So the main path must ask for very little: no reading, few choices, big targets.
 | Decision | Why | Sources |
 |---|---|---|
 | The wheel is on screen in the first frame; no onboarding screens, account, streaks or notifications | Stress shrinks working memory; most people leave mental-health apps within days (median 15-day retention 3.9%); streak pressure, self-tracking and alerts can cost wellbeing; design should support autonomy | Arnsten 2009; Shields et al. 2016; Baumel et al. 2019; Etkin 2016; Silverman & Barasch 2023; Kushlev, Proulx & Dunn 2016; Peters, Calvo & Ryan 2018 |
+| One wheel, Jausmų ratas: nothing to choose and nothing to remember | Owner's choice (2027-01-01): the app stays small and simple, and a person who is upset has one choice fewer. Plutchik's flower, the energy circle and Jausmų šeimos are finished and rest outside the app with their words, drawing and tests, so the rows about them below still hold for them. The version with four wheels and a button to choose between them is commit `17e92c5` | Arnsten 2009; `lib/data/wheels.dart` |
 | The wheel is for looking: nothing to tap or choose, only pinch and move | Owner's choice (2026-11-15): finding the word is the point; naming it happens in your head, not in the app. Fewer controls, less clutter | Nielsen 2006; Rosenholtz, Li & Nakano 2007 |
 | Every word is drawn at every zoom, in capitals, even when small; pinch to read | Owner's choice (2026-11-15): hidden words hid the fact that you can zoom. Trade-off we accept knowingly: rotated text is read about 81% slower than horizontal, and the smallest words need a pinch | Yu, Park, Gerold & Legge 2010 |
 | Every outermost word gets the same slice of the circle; each family is as wide as its words; the middle and outer words share one size; ring widths are fitted to each screen | Owner's choice (2026-11-19): some families were squeezed while others had half-empty slices. Equal slices are also how the Lithuanian picture is drawn. The ring split is searched per screen so the words come out as large as the space allows (on a 402 dp phone about 6.1 dp on Jausmų ratas and 6.2 on Jausmų šeimos) | Pokalbių gidas wheel; `lib/wheel/sunburst_layout.dart` |
@@ -24,8 +25,9 @@ So the main path must ask for very little: no reading, few choices, big targets.
 | Plutchik's innermost (intense) words run along the radius | The centre slices are too narrow for level words (they were about 4 dp); along the radius they are about twice as large. Basic and mild words stay level | Yu et al. 2010 |
 | No word on Plutchik's flower is broken in two; one size per band; the mixtures never larger than the basic feelings | Same owner's choice as the family names (2026-11-20). The bands were re-proportioned so the longest words fit whole: on a 402 dp phone about 7.5 dp for intense and basic words (basic was 9.8 with "PASITI-KĖJIMAS" and "PASIBJAU-RĖJIMAS" broken) and 6.8 for mild ones. "Nuogąstavimas" at 3 o'clock runs a little past its petal tip | `lib/wheel/petal_layout.dart` |
 | A wheel at all, and more than one word may fit | Recognising a word is easier than recalling it; mixed feelings are real | Budiu 2014 (NN/g); Larsen & McGraw 2011; Berrios, Totterdell & Kellett 2015 |
-| Buttons at the bottom: settings (48 dp) alone at the left, 24 dp in from the edge; "?" (56 dp) and the flower (64 dp) at the right, all three level; no zoom-out button (two fingers zoom back out); touch targets ≥ 48 dp, 8 dp apart | Owner's choice (2026-11-20): settings moved down from the top right, where a thumb reaches worst, then far to the left, out of the way of the two buttons used most; on 2026-11-26 a little back in from the edge, and the zoom-out button removed. Sizes say what matters most. The bottom right is inside a right thumb's reach when the phone is held in one hand; one-handed thumb accuracy needs about 9.2–9.6 mm | Bergstrom-Lehtovirta & Oulasvirta 2014; Parhi, Karlson & Bederson 2006; Android accessibility guidance; WCAG 2.2 SC 2.5.8 / 2.5.5 |
+| Two buttons at the bottom, level, both 24 dp in from the edge: settings (48 dp) at the left, "?" (56 dp) at the right; no zoom-out button (two fingers zoom back out); touch targets ≥ 48 dp, 8 dp apart | Owner's choice (2026-11-20): settings moved down from the top right, where a thumb reaches worst, then to the left; on 2026-11-26 a little back in from the edge, and the zoom-out button removed. With one wheel the flower button at the far right went too (2027-01-01), and help took its corner, as far in as settings. Sizes say what matters most. The bottom right is inside a right thumb's reach when the phone is held in one hand; one-handed thumb accuracy needs about 9.2–9.6 mm | Bergstrom-Lehtovirta & Oulasvirta 2014; Parhi, Karlson & Bederson 2006; Android accessibility guidance; WCAG 2.2 SC 2.5.8 / 2.5.5 |
 | The question and hint step aside while the wheel is zoomed in, and come back with the whole wheel | Owner's choice (2026-11-19): the zoomed wheel gets the full height. Guidance at the edge of attention, there when needed | Weiser & Brown 1997 |
+| One layout for every phone text size, upright and on its side: the wheel has the whole screen, the question and the buttons lie over it. Very large text scrolls in its own place; where room is short the whole wheel gets smaller instead of running under the buttons; a turned phone starts again from the whole wheel | Seen on a Pixel 10 with large phone text (2027-01-01): a separate page for large text kept the zoomed wheel inside a square, and one finger could not move it up or down | WCAG 2.1 SC 1.4.4; `lib/ui/home_screen.dart`; `lib/wheel/wheel_view.dart` |
 | On the first openings a small card under the wheel shows how to zoom ("Priartink ratą dviem pirštais"), with two fingers that open three times and rest. It never catches a touch, goes at the first touch, and stops for good once the person zooms (at most three openings) | Owner's request (2026-11-26), together with removing the zoom-out button: pinching is now the only way in and out, so it has to be found. One short tip, shown in context where the gesture happens, instead of a tutorial; most mobile apps need no instructional onboarding at all | Nielsen Norman Group, "Mobile-app onboarding"; Nielsen Norman Group, "Instructional overlays and coach marks for mobile apps" |
 | The hint under the question shows on the first opening and then on every third | Owner's choice (2026-11-20): read every time, the same hint becomes words the eye learns to skip; now and then it stays a quiet reminder. Openings are counted on the phone only | Weiser & Brown 1997 |
 | Muted, light feeling tints; colour reserved for feelings, interface in ink and paper | Saturation raises arousal (both studies agree); light colours go with positive feelings; colour variety adds clutter. We do not claim colour makes anyone calm | Valdez & Mehrabian 1994; Wilms & Oberfeld 2018; Jonauskaite & Mohr 2025; Rosenholtz et al. 2007; Elliot & Maier 2014 |
@@ -42,11 +44,11 @@ So the main path must ask for very little: no reading, few choices, big targets.
 | "Kaip apie save kalbi?" offers a third choice, both endings together: "pavargęs(-usi)" | Owner's choice (2026-11-20), so that people for whom neither form fits, LGBT+ people among them, feel welcome. Lithuanian has no neutral form for these words; writing both endings is how inclusive Lithuanian texts handle it. Cost: those longer words come out about 13% smaller on Jausmų ratas. Screen readers say "pavargęs arba pavargusi" | `lib/data/models.dart` |
 | "Apie programėlę" says the app is free and made for a good cause, and asks authors or organisations who do not want their Lithuanian words or texts used to write (domantas.cesna@gmail.com) | Owner's choice (2026-11-20). Addressed to them in the polite "jūs"; the rest of the app speaks with "tu" | `lib/copy/strings.dart` |
 | Motion short and eased, off when the system asks (Android and iOS flags both read) | Vestibular comfort | WCAG 2.1 SC 2.3.3; Apple HIG (Motion) |
-| Launcher icon: the flower, eight separate rounded petals in the feeling hues made brighter (same OKLCH hue, chroma × 1.6), flat, on warm paper; the wheel button in the app is the same mark | Owner's request (2026-11-26): the pale icon got lost on the home screen. Only the icon and the flower button are bright; the wheel keeps its muted tints. Paper ground, so icon, splash and app read as one surface; petals apart, so it is not a pinwheel. Compared at 48 and 192 px on light and dark wallpapers | `design/generate.mjs`; `design/README.md` |
-| Visible buttons instead of a hidden menu; the wheel button is the app's flower, without words | Hiding navigation roughly halves discoverability, so nothing hides in a menu. Owner's choice (2026-11-19): the wheel button shows only the flower icon; its name "Keisti ratą" lives in the tooltip and for screen readers. Trade-off: an icon alone is easier to miss than a labelled button | Nielsen Norman Group 2016 |
+| Launcher icon: the flower, eight separate rounded petals in the feeling hues made brighter (same OKLCH hue, chroma × 1.6), flat, on warm paper | Owner's request (2026-11-26): the pale icon got lost on the home screen. Only the icon is bright; the wheel keeps its muted tints. Paper ground, so icon, splash and app read as one surface; petals apart, so it is not a pinwheel. Compared at 48 and 192 px on light and dark wallpapers | `design/generate.mjs`; `design/README.md` |
+| Visible buttons instead of a hidden menu | Hiding navigation roughly halves discoverability, so nothing hides in a menu: settings and help are always on screen | Nielsen Norman Group 2016 |
 | Nothing leaves the phone | 33 of 36 popular mental-health apps sent data to third parties; trust and privacy drive drop-out | Huckvale, Torous & Larsen 2019; Torous et al. 2018 |
 | Calm, at the edge of attention | Calm technology | Weiser & Brown 1997 |
-| An energy × pleasantness wheel for when no word comes | Core affect as a circumplex; the one-point Affect Grid | Russell 1980; Russell, Weiss & Mendelsohn 1989; Posner, Russell & Peterson 2005 |
+| An energy × pleasantness wheel for when no word comes (resting, not in the app) | Core affect as a circumplex; the one-point Affect Grid | Russell 1980; Russell, Weiss & Mendelsohn 1989; Posner, Russell & Peterson 2005 |
 | Help lines two taps away | Links to crisis support are a recommended feature | Bakker, Kazantzis, Rickwood & Rickard 2016 (recommendation 15) |
 | One font everywhere: Nunito, a rounded sans | Owner's request for a more pleasant font (2026-11-19). Round letter shapes go with easier processing and more liking; people prefer curved shapes; one family keeps the page quiet. Font evidence is modest and the best font differs per person | Velasco, Woods, Hyndman & Spence 2015; Bar & Neta 2006; Wallace et al. 2022 |
 | Lithuanian words only from existing Lithuanian wheels and lists | The owner's rule: translations can be subtly wrong; every word records its source | `design/WORDS.md`, `lib/data/sources.dart` |
@@ -54,16 +56,16 @@ So the main path must ask for very little: no reading, few choices, big targets.
 ## What the reading pages claim, and their limits
 
 Checked on 2026-11-20 against each paper's record and abstract (Crossref, PubMed, OpenAlex):
-every DOI resolves and none is retracted. The check changed the text: the amygdala is no
-longer called a "danger centre"; Lieberman et al. 2007 labelled emotional faces, so the claim
-speaks of "naming emotions", not one's own; the breathing step asks for slow breaths, since a
-longer out-breath was not what the reviews tested; mild feelings are not pushed to be named
-(it raised distress in one study); Shaver's sixth family is marked as less clear; mixed
-feelings are "real", not "frequent"; the privacy line lists all four stored things; titles and
-claims say "gali" where the evidence is a link, not a cause; "1 in 10" names its two
-countries; one line with no source behind it ("žodis rankoje retai būna nereikalingas") is
-gone. Seven reference titles were completed, one title and page range corrected (Bruno
-2024) and one issue number added (Verduyn 2015).
+every DOI resolves and none is retracted. The check changed the text: the amygdala is no longer
+called a "danger centre"; Lieberman et al. 2007 labelled emotional faces, so the claim speaks
+of "naming emotions", not one's own; the breathing step asks for slow breaths, since a longer
+out-breath was not what the reviews tested; mild feelings are not pushed to be named (it raised
+distress in one study); Shaver's sixth family was marked as less clear (that text left the app
+with its wheel on 2027-01-01); mixed feelings are "real", not "frequent"; the privacy line
+lists all four stored things; titles and claims say "gali" where the evidence is a link, not a
+cause; "1 in 10" names its two countries; one line with no source behind it ("žodis rankoje
+retai būna nereikalingas") is gone. Seven reference titles were completed, one title and page
+range corrected (Bruno 2024) and one issue number added (Verduyn 2015).
 
 - **Naming a strong unpleasant feeling can help it settle a little.** Less amygdala and limbic
   activity when emotions in pictures are put into words (Lieberman et al. 2007); lower skin
@@ -98,13 +100,13 @@ gone. Seven reference titles were completed, one title and page range corrected 
   more calm (Zaccaro et al. 2018; Laborde et al. 2022, 223 studies); body maps of feelings
   (Nummenmaa et al. 2014); writing it down (small effect, r = .075: Frattaroli 2006); and
   researchers' disagreement about "basic" emotions (Plutchik 2001; Barrett 2017; Lindquist,
-  MacCormack & Shablack 2015). Shaver et al. (1987) found love, joy, anger, sadness, fear "and
-  perhaps surprise".
+  MacCormack & Shablack 2015).
 - **Privacy**: transmission to third parties was found in 33 of 36 top apps for depression and
-  smoking cessation (Huckvale, Torous & Larsen 2019). This app stores five things on the phone
-  only: the last wheel, the word form, the colours, how many times it was opened and how many
-  times it has shown how to zoom. "Apie programėlę" says what is stored but no longer cites the
-  study (owner's choice, 2026-11-26), so the study is not in the app's list of sources.
+  smoking cessation (Huckvale, Torous & Larsen 2019). This app stores four things on the phone
+  only: the word form, the colours, how many times it was opened and how many times it has shown
+  how to zoom. A wheel chosen in an older version is forgotten at the first opening. "Apie
+  programėlę" says what is stored but no longer cites the study (owner's choice, 2026-11-26), so
+  the study is not in the app's list of sources.
 
 ## Not used, and why
 
@@ -112,9 +114,10 @@ gone. Seven reference titles were completed, one title and page range corrected 
 - **Atlas of Emotions** (Ekman): content reuse needs permission.
 - **Yale Mood Meter**: its name, square four-colour grid and word list are not copied; the energy
   circle is drawn from Russell's own circular model with Lithuanian PANAS-X words.
-- **Roberts' Feelings Wheel** (the basis of the Lithuanian main wheel) has no published licence:
-  ask Geoffrey Roberts before a store release, and credit Pokalbių gidas for the Lithuanian
-  wording.
+- **Roberts' Feelings Wheel** (the basis of the one wheel in the app) has no published licence.
+  Before a store release, get written permission from Geoffrey Roberts for the wheel and from
+  Pokalbių gidas for the Lithuanian wording, or use other words. Being free does not remove the
+  need. If the answer is no, Plutchik's flower is finished and can step in.
 
 ## References
 

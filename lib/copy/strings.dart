@@ -6,7 +6,6 @@ abstract final class S {
   // Home
   static const prompt = 'Kaip dabar jautiesi?';
   static const howToUse = 'Kaip naudotis';
-  static const changeWheel = 'Keisti ratą';
   static const settings = 'Nustatymai';
   static const back = 'Grįžti';
   static const copy = 'Kopijuoti';
@@ -22,10 +21,8 @@ abstract final class S {
   static const formBoth = 'pavargęs(-usi)';
   static const formBothNote = 'Abi formos kartu, jei netinka nė viena.';
 
-  // Wheel menu
-  static const wheelMenuTitle = 'Pasirink emocijų ratą';
+  // Settings
   static const wordFormTitle = 'Kaip apie save kalbi?';
-  static const selectedWheel = 'Naudojamas dabar';
   static const themeTitle = 'Spalvos';
   static const themeLight = 'Šviesios';
   static const themeDark = 'Tamsios';

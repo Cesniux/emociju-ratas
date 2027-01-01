@@ -30,7 +30,7 @@ final class Helpline {
   final String url;
 }
 
-enum CardKind { text, steps, helplines, wheels, about }
+enum CardKind { text, steps, helplines, about }
 
 final class GuideCard {
   const GuideCard({
@@ -49,31 +49,6 @@ final class GuideCard {
   final List<String> paragraphs;
   final List<String> refs;
 }
-
-/// Short descriptions of each wheel, keyed by wheel id.
-const wheelStories = <String, String>{
-  'jausmu-ratas':
-      'Lietuviška „Pokalbių gido“ versija. Ji sukurta pagal G. Roberts '
-      '(2015) ratą, o šis remiasi G. Willcox (1982) „Jausmų ratu“. '
-      'Viduryje bendras jausmas, kraštuose vis tikslesni žodžiai.',
-  'plutchik':
-      'R. Plutchik (1980) aštuonias pagrindines emocijas išdėstė kaip gėlės '
-      'žiedlapius. Arčiau vidurio jos stipresnės, kraštuose švelnesnės, '
-      'o tarp žiedlapių randasi jų mišiniai. Priešingos emocijos yra '
-      'viena prieš kitą.',
-  'energija':
-      'J. Russell (1980) jausmus aprašė dviem klausimais: kiek malonu ir '
-      'kiek energijos. Kai žodžio dar nėra, rask vietą, kuri tinka tavo '
-      'būsenai: šalia jos ir bus artimiausi žodžiai.',
-  // Shaver et al. found love, joy, anger, sadness, fear "and perhaps
-  // surprise" at the basic level.
-  'jausmu-seimos':
-      'P. Shaver ir kolegos (1987) paprašė žmonių sugrupuoti 135 jausmų '
-      'žodžius. Išryškėjo kelios didelės šeimos: meilė, džiaugsmas, pyktis, '
-      'liūdesys, baimė ir, ne taip aiškiai, nuostaba. W. G. Parrott (2001) '
-      'jas sudėjo į medį. Čia lietuviška adaptacija iš esamų lietuviškų '
-      'jausmų sąrašų.',
-};
 
 const helplines = <Helpline>[
   Helpline(
@@ -252,27 +227,24 @@ const guideCards = <GuideCard>[
     ],
     refs: ['verduyn2015'],
   ),
+  // \u00A0 keeps an initial and its surname on one line.
   GuideCard(
-    id: 'ratai',
-    title: 'Kuo skiriasi ratai',
-    kind: CardKind.wheels,
+    id: 'kilme',
+    title: 'Iš kur atsirado šis ratas',
     paragraphs: [
-      'Kiekvienas ratas yra tos pačios vietovės žemėlapis, tik nubraižytas '
-          'kitų tyrėjų. Mokslininkai vis dar ginčijasi, ar yra kelios '
-          'pagrindinės emocijos, ar kiekvieną jausmą smegenys sukuria iš kūno '
-          'pojūčių ir to, ką žinome apie jausmus. Rinkis ratą, su kuriuo tau '
-          'lengviau.',
+      'Šio rato žodžius lietuviškai parengė „Pokalbių gidas“. Pagrindu tapo '
+          'G.\u00A0Roberts (2015) ratas, o šis remiasi G.\u00A0Willcox (1982) '
+          '„Jausmų ratu“.',
+      'Emocijų ratų yra ir daugiau: tai tos pačios vietovės žemėlapiai, tik '
+          'nubraižyti kitų tyrėjų. Mokslininkai vis dar ginčijasi, ar yra '
+          'kelios pagrindinės emocijos, ar kiekvieną jausmą smegenys sukuria '
+          'iš kūno pojūčių ir to, ką žinome apie jausmus. Todėl nė vienas '
+          'ratas nėra vienintelis teisingas.',
     ],
     refs: [
       'willcox1982',
       'roberts2015',
-      'plutchik1980',
       'plutchik2001',
-      'russell1980',
-      'russell1989',
-      'posner2005',
-      'shaver1987',
-      'parrott2001',
       'barrett2017',
       'lindquist2015',
     ],
@@ -286,10 +258,9 @@ const guideCards = <GuideCard>[
       'Programėlė nemokama ir kuriama geram tikslui: kad daugiau žmonių '
           'galėtų atpažinti ir pavadinti savo jausmus.',
       'Niekas neišeina iš telefono: nėra paskyros, sekimo ar reklamų. '
-          'Programėlė prisimena tik paskutinį ratą, žodžių formą, spalvas, '
-          'kiek kartų ji buvo atidaryta ir ar jau parodė, kaip priartinti '
-          'ratą.',
-      'Žodžiai paimti iš esamų lietuviškų emocijų ratų ir jausmų sąrašų:',
+          'Programėlė prisimena tik žodžių formą, spalvas, kiek kartų ji '
+          'buvo atidaryta ir ar jau parodė, kaip priartinti ratą.',
+      'Žodžiai paimti iš lietuviško emocijų rato:',
     ],
   ),
 ];
@@ -298,7 +269,7 @@ const guideCards = <GuideCard>[
 /// reading order.
 List<GuideCard> get tourCards => [
   for (final c in guideCards)
-    if (c.kind == CardKind.text || c.kind == CardKind.wheels) c,
+    if (c.kind == CardKind.text) c,
 ];
 
 const references = <Reference>[
@@ -508,48 +479,10 @@ const references = <Reference>[
     url: 'https://imgur.com/tCWChf6',
   ),
   Reference(
-    'plutchik1980',
-    'Plutchik, R. (1980). Emotion: a psychoevolutionary synthesis. Harper '
-        '& Row.',
-  ),
-  Reference(
     'plutchik2001',
     'Plutchik, R. (2001). The nature of emotions. American Scientist, '
         '89(4), 344–350.',
     doi: '10.1511/2001.4.344',
-  ),
-  Reference(
-    'russell1980',
-    'Russell, J. A. (1980). A circumplex model of affect. Journal of '
-        'Personality and Social Psychology, 39(6), 1161–1178.',
-    doi: '10.1037/h0077714',
-  ),
-  Reference(
-    'russell1989',
-    'Russell, J. A., Weiss, A., Mendelsohn, G. A. (1989). Affect Grid: a '
-        'single-item scale of pleasure and arousal. Journal of Personality and '
-        'Social Psychology, 57(3), 493–502.',
-    doi: '10.1037/0022-3514.57.3.493',
-  ),
-  Reference(
-    'posner2005',
-    'Posner, J., Russell, J. A., Peterson, B. S. (2005). The circumplex '
-        'model of affect: an integrative approach to affective neuroscience, '
-        'cognitive development, and psychopathology. Development and '
-        'Psychopathology, 17(3), 715–734.',
-    doi: '10.1017/S0954579405050340',
-  ),
-  Reference(
-    'shaver1987',
-    'Shaver, P., Schwartz, J., Kirson, D., O\'Connor, C. (1987). Emotion '
-        'knowledge: further exploration of a prototype approach. Journal of '
-        'Personality and Social Psychology, 52(6), 1061–1086.',
-    doi: '10.1037/0022-3514.52.6.1061',
-  ),
-  Reference(
-    'parrott2001',
-    'Parrott, W. G. (Red.) (2001). Emotions in social psychology: essential '
-        'readings. Psychology Press.',
   ),
   Reference(
     'barrett2017',

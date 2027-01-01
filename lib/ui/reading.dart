@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../copy/strings.dart';
 import '../data/science.dart';
-import '../data/sources.dart';
 import '../data/wheels.dart';
 import '../theme/colors.dart';
 import '../theme/motion.dart';
@@ -354,7 +353,7 @@ Widget _hiddenUnselectable(
 );
 
 /// Everything in a card under its title: steps, paragraphs, help lines,
-/// the wheels, and which sources back it.
+/// where the words come from, and which sources back it.
 List<Widget> cardBody(
   BuildContext context,
   GuideCard card, {
@@ -424,20 +423,9 @@ List<Widget> cardBody(
           ),
         ),
       );
-    case CardKind.wheels:
-      children.addAll(card.paragraphs.map(paragraph));
-      for (final w in allWheels) {
-        children.addAll([
-          const SizedBox(height: Space.s),
-          Text(w.title, style: text.titleSmall),
-          Text(w.byline, style: text.bodySmall),
-          const SizedBox(height: Space.xs),
-          Text(wheelStories[w.id] ?? w.whenToUse, style: body),
-        ]);
-      }
     case CardKind.about:
       children.addAll(card.paragraphs.map(paragraph));
-      for (final s in wordSources.values) {
+      for (final s in appWordSources) {
         children.add(
           Padding(
             padding: const EdgeInsets.only(bottom: Space.xs),

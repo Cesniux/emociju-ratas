@@ -110,7 +110,6 @@ abstract class WheelLayout {
 
   List<SemanticTarget> get semanticTargets;
 
-  /// The family's thumbnail-free colour sample (wheel menu).
   void dispose();
 
   static WheelLayout create(

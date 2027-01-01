@@ -46,6 +46,8 @@ moonlight white.
 | sky | surprise (Plutchik) | `#8CC3D2` `#B5D9E2` `#DAEDF1` | `#476B75` `#3E5960` `#34474D` |
 | rose | Meilė | `#E3A0AF` `#EEC2CB` `#F7E2E6` | `#825760` `#6A4951` `#543C41` |
 
+The wheel in the app uses yellow, olive, blue, mauve, clay and orange; the other hues belong to
+the wheels that rest outside it.
 Tiers: wheel core / Plutchik intense = strong, middle / basic = medium, outer / mild = soft.
 Dark tints keep each hue's angle and step down in OKLCH lightness (0.505 / 0.445 / 0.385) and
 chroma (72 / 56 / 42% of the light strong tint). Label colour = `ink` on every tint. The
@@ -92,13 +94,13 @@ or `accessibilityFeatures.reduceMotion` on iOS) → every duration is zero.
 ## Components (summary)
 | Component | Variants / states | Accessibility |
 |---|---|---|
-| Corner buttons | at the bottom, all level: settings (48 dp) at the left, 24 dp in from the edge, opens "Nustatymai"; at the right, for the thumb, "?" (56 dp) opens "Kaip naudotis" and the flower (64 dp) opens the wheel drawer "Pasirink emocijų ratą". No zoom-out button: two fingers zoom back out | tooltips "Nustatymai", "Kaip naudotis", "Keisti ratą" |
+| Corner buttons | two, at the bottom, level, both 24 dp in from the edge: settings (48 dp) at the left opens "Nustatymai"; "?" (56 dp) at the right, for the thumb, opens "Kaip naudotis". No button to change the wheel, since there is one, and none to zoom out: two fingers zoom back out | tooltips "Nustatymai", "Kaip naudotis" |
 | Pinch card | surface card, outline, radius 20, soft shadow, centred under the wheel above the buttons; sunken circle with the pinch icon, "Priartink ratą dviem pirštais" (title small) and how to zoom in and out (body, muted). First openings only: goes at the first touch, never again once the wheel is zoomed (at most three openings) | lets every touch through; hidden from screen readers, who reach every word without zooming |
-| Heading | "Kaip dabar jautiesi?" and the wheel's hint (first opening, then every third); fades away while the wheel is zoomed in; selectable | header; hidden from screen readers while faded |
+| Heading | "Kaip dabar jautiesi?" and the wheel's hint (first opening, then every third); fades away while the wheel is zoomed in; very large text scrolls in place, so the whole wheel keeps about 220 dp; selectable | header; hidden from screen readers while faded |
 | Reading pages | "Grįžti" at the bottom, 60 dp tall, ink edge 1.5 dp, 17 sp ExtraBold. "Kaip naudotis": how-to card, the "why" tile, help lines, then fold cards "Apie programėlę" and "Šaltiniai" (their one place; every source number opens them). "Kodėl emocijų ratas gali būti naudingas?": six numbered fold cards; "Grįžti" at the bottom of both | page title is the first header |
 | Why tile | book icon, title, "Šeši trumpi skyreliai…", chevron; ink border 1.5 dp so it reads as a door | one button with title and lead |
 | Fold card | closed: number, title, first sentence (2 lines max, muted), chevron; open: the whole card at full width. One open at a time; an opened card scrolls its title to the top. All chapters start folded | one button "title. first sentence" with a folded / open hint |
 | Settings | gear in the bottom left corner; drawer with word form (pavargęs, pavargusi, or both "pavargęs(-usi)") and colours (like the phone, the default; light; dark) | tooltip "Nustatymai"; word forms are radio buttons |
-| Copying | reading pages, drawers and the home question are selectable (hold a finger on text: handles and "Kopijuoti" appear); the hidden half of a fold card is never selectable; a long press on a wheel word copies it and shows "Nukopijuota: …" | screen readers: "Kopijuoti" action on every wheel word |
+| Copying | reading pages, the settings drawer and the home question are selectable (hold a finger on text: handles and "Kopijuoti" appear); the hidden half of a fold card is never selectable; a long press on a wheel word copies it and shows "Nukopijuota: …" | screen readers: "Kopijuoti" action on every wheel word |
 | Text button (ink) | idle, pressed, focus | ≥ 48 dp, label always visible |
 | Wheel | base + highlight overlay | one read-only semantic node per word, clockwise; Lithuanian locale |

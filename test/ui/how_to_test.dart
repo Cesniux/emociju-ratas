@@ -1,5 +1,6 @@
 import 'package:emociju_ratas/copy/strings.dart';
 import 'package:emociju_ratas/data/science.dart';
+import 'package:emociju_ratas/data/sources.dart';
 import 'package:emociju_ratas/ui/how_to_screen.dart';
 import 'package:emociju_ratas/ui/reading.dart';
 import 'package:emociju_ratas/ui/why_screen.dart';
@@ -48,6 +49,13 @@ void main() {
   test('the tour has the six chapters its lead promises', () {
     expect(tourCards, hasLength(6));
     expect(S.whyLead, startsWith('Šeši'));
+  });
+
+  test('the last chapter names everyone behind the wheel', () {
+    final text = tourCards.last.paragraphs.join(' ');
+    for (final name in ['Pokalbių gidas', 'Roberts', 'Willcox']) {
+      expect(text, contains(name));
+    }
   });
 
   testWidgets('"Kaip naudotis": how to use, then the tile to "why", then '
@@ -115,12 +123,19 @@ void main() {
     expect(find.byType(ReferenceTile), findsNothing);
   });
 
-  testWidgets('"Apie programėlę" says the app is free, and how authors can '
-      'reach its maker', (tester) async {
+  testWidgets('"Apie programėlę" says the app is free, whose words these are, '
+      'and how authors can reach its maker', (tester) async {
     await openHowTo(tester);
     await tester.tap(find.text(aboutCard.title));
     await tester.pumpAndSettle();
     expect(shown(find.textContaining('nemokama')), isTrue);
+    for (final source in wordSources.values) {
+      expect(
+        shown(find.textContaining('${source.name}. ')),
+        source.id == 'pokalbiu-gidas',
+        reason: source.id,
+      );
+    }
     expect(shown(find.text(S.authorsNote)), isTrue);
     expect(shown(find.text(S.contactEmail)), isTrue);
   });

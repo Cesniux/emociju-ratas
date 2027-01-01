@@ -22,3 +22,19 @@ Future<MemorySettingsStore> pumpApp(
   await tester.pumpWidget(await bootstrap(store: s));
   return s;
 }
+
+/// Two fingers open on the wheel around [at], the way a person zooms in.
+Future<void> pinchOpen(WidgetTester tester, Offset at) async {
+  const start = Offset(20, 0);
+  final a = await tester.startGesture(at - start, pointer: 7);
+  final b = await tester.startGesture(at + start, pointer: 8);
+  for (var i = 1; i <= 12; i++) {
+    final by = Offset(20 + 7.5 * i, 0);
+    await a.moveTo(at - by);
+    await b.moveTo(at + by);
+    await tester.pump(const Duration(milliseconds: 16));
+  }
+  await a.up();
+  await b.up();
+  await tester.pumpAndSettle();
+}

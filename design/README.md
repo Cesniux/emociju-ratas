@@ -4,12 +4,11 @@ Source artwork and generator for the app launcher icon and splash mark.
 
 ## Concept
 
-An 8-petal **flower wheel** echoing Plutchik's flower inside the app: eight separate rounded
-petals with thin gaps, flat, around a paper hub, on warm paper `#FAF6F0` (the app's
-background, so icon, splash and app feel like one). The colours are the app's feeling tints
-(the "strong" tier of `lib/theme/palette.dart`) made brighter: same OKLCH hue, lightness − 0.02,
-chroma × 1.6, so the icon is easy to spot on any wallpaper (2026-11-26). The flower button in
-the app (`lib/ui/flower_icon.dart`) draws the same petal in the same colours.
+An 8-petal **flower wheel** echoing Plutchik's flower (a wheel that rests outside the app since
+2027-01-01): eight separate rounded petals with thin gaps, flat, around a paper hub, on warm
+paper `#FAF6F0` (the app's background, so icon, splash and app feel like one). The colours are
+the app's feeling tints (the "strong" tier of `lib/theme/palette.dart`) made brighter: same OKLCH
+hue, lightness − 0.02, chroma × 1.6, so the icon is easy to spot on any wallpaper (2026-11-26).
 
 | Petal (clockwise from top) | Emotion | Colour | App tint it comes from |
 |---|---|---|---|

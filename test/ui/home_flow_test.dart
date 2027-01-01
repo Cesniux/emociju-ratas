@@ -18,29 +18,37 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../helpers/pump_app.dart';
 
 void main() {
-  testWidgets('the saved wheel is on screen after the very first frame', (
-    tester,
-  ) async {
-    await pumpApp(tester, store: MemorySettingsStore(wheelId: 'jausmu-ratas'));
+  testWidgets('the one wheel is on screen after the very first frame, with '
+      'two buttons and none to change it', (tester) async {
+    await pumpApp(tester);
     // One pump only: nothing loads after the first frame.
     expect(find.text('Kaip dabar jautiesi?'), findsWidgets);
     final view = tester.widget<WheelView>(find.byType(WheelView));
-    expect(view.wheel.id, 'jausmu-ratas');
+    expect(view.wheel, same(jausmuRatas));
+    expect(find.byType(IconButton), findsNWidgets(2));
+    expect(find.byTooltip('Nustatymai'), findsOneWidget);
+    expect(find.byTooltip('Kaip naudotis'), findsOneWidget);
   });
 
-  test('v1.0.0 picture choice migrates to a wheel id', () async {
-    for (final (index, id) in [
-      (0, 'jausmu-ratas'),
-      (1, 'plutchik'),
-      (2, 'jausmu-seimos'),
-      (3, 'jausmu-ratas'),
-    ]) {
-      SharedPreferences.setMockInitialValues({'selectedImage': index});
-      final store = await PrefsSettingsStore.load();
-      expect(store.wheelId, id);
-      final prefs = await SharedPreferences.getInstance();
-      expect(prefs.containsKey(PrefsSettingsStore.legacyKey), isFalse);
-    }
+  test('a wheel or colours kept by an older version are dropped once; the '
+      'rest stays', () async {
+    SharedPreferences.setMockInitialValues({
+      'selectedImage': 1, // v1.0.0: the Plutchik picture
+      'wheel_id': 'plutchik', // while the app had four wheels
+      'theme_mode': 'light', // test builds before 2026-11-26
+      'word_form': 'feminine',
+      'launch_count': 7,
+    });
+    final store = await PrefsSettingsStore.load();
+    expect(store.themeMode, isNull, reason: 'the colours follow the phone');
+    expect(store.wordForm, WordForm.feminine);
+    expect(store.launchCount, 7);
+    final prefs = await SharedPreferences.getInstance();
+    expect(prefs.getKeys(), {'word_form', 'launch_count'});
+
+    await store.setThemeMode(ThemeMode.dark);
+    final again = await PrefsSettingsStore.load();
+    expect(again.themeMode, ThemeMode.dark, reason: 'a new choice stays');
   });
 
   testWidgets('the wheel is for looking: words are read, not buttons', (
@@ -57,43 +65,16 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('the flower at the bottom right opens a drawer of wheels; '
-      'help sits just left of it', (tester) async {
-    final store = await pumpApp(tester);
-    await tester.pumpAndSettle();
-    final flower = find.byTooltip('Keisti ratą');
-    expect(find.text('Keisti ratą'), findsNothing, reason: 'an icon, no text');
-    expect(tester.getCenter(flower).dx, greaterThan(330));
-    expect(tester.getCenter(flower).dy, greaterThan(780));
-    final help = tester.getRect(find.byTooltip('Kaip naudotis'));
-    final flowerRect = tester.getRect(flower);
-    expect(help.right, lessThan(flowerRect.left), reason: '? on the left');
-    expect(flowerRect.left - help.right, lessThan(20), reason: 'side by side');
-    expect(help.center.dy, closeTo(flowerRect.center.dy, 1));
-    await tester.tap(flower);
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsOneWidget);
-    expect(find.text('Pasirink emocijų ratą'), findsOneWidget);
-    expect(find.text('Spalvos'), findsNothing, reason: 'lives in settings');
-
-    await tester.tap(find.text('Plutchiko gėlė'));
-    await tester.pumpAndSettle();
-    expect(find.byType(BottomSheet), findsNothing);
-    expect(store.wheelId, 'plutchik');
-  });
-
-  testWidgets('settings sit at the left, a little in from the corner, '
-      'smaller than help and the flower and level with them', (tester) async {
+  testWidgets('settings at the bottom left, help at the bottom right: level, '
+      'both a little in from the edge, help the larger one', (tester) async {
     await pumpApp(tester);
     await tester.pumpAndSettle();
     final gear = tester.getRect(find.byTooltip('Nustatymai'));
     final help = tester.getRect(find.byTooltip('Kaip naudotis'));
-    final flower = tester.getRect(find.byTooltip('Keisti ratą'));
-    expect(gear.left, inInclusiveRange(20, 32), reason: 'in from the corner');
+    expect(gear.left, inInclusiveRange(20, 32), reason: 'in from the edge');
+    expect(402 - help.right, closeTo(gear.left, 1), reason: 'as far in');
     expect(gear.center.dy, closeTo(help.center.dy, 1));
-    expect(gear.center.dy, closeTo(flower.center.dy, 1));
     expect(gear.width, lessThan(help.width));
-    expect(help.width, lessThan(flower.width));
     expect(gear.width, greaterThanOrEqualTo(48), reason: 'still easy to tap');
     expect(gear.center.dy, greaterThan(780), reason: 'at the bottom');
   });
@@ -131,21 +112,6 @@ void main() {
       Theme.of(tester.element(find.text('Nustatymai').last)).brightness,
       Brightness.dark,
     );
-  });
-
-  test('a colour choice saved by an older test build is dropped once, so '
-      'the colours follow the phone', () async {
-    SharedPreferences.setMockInitialValues({
-      PrefsSettingsStore.oldThemeKey: 'light',
-    });
-    final store = await PrefsSettingsStore.load();
-    expect(store.themeMode, isNull);
-    final prefs = await SharedPreferences.getInstance();
-    expect(prefs.containsKey(PrefsSettingsStore.oldThemeKey), isFalse);
-
-    await store.setThemeMode(ThemeMode.dark);
-    final again = await PrefsSettingsStore.load();
-    expect(again.themeMode, ThemeMode.dark, reason: 'a new choice stays');
   });
 
   testWidgets('zoomed in: the question steps aside and no button appears; '
@@ -284,7 +250,7 @@ void main() {
   testWidgets('the hint shows on the first opening, then every third', (
     tester,
   ) async {
-    final hint = wheelById(defaultWheelId).hint;
+    final hint = appWheel.hint;
     for (final (before, shown) in [
       (0, true),
       (1, false),
@@ -362,11 +328,112 @@ void main() {
     });
   }
 
-  testWidgets('large text (200%) on a small phone does not overflow', (
-    tester,
-  ) async {
-    await pumpApp(tester, size: const Size(320, 568), textScale: 2);
+  Matrix4 zoomOf(WidgetTester tester) => tester
+      .widget<InteractiveViewer>(find.byType(InteractiveViewer))
+      .transformationController!
+      .value;
+
+  double questionOpacity(WidgetTester tester) => tester
+      .widget<AnimatedOpacity>(
+        find
+            .ancestor(
+              of: find.text('Kaip dabar jautiesi?').last,
+              matching: find.byType(AnimatedOpacity),
+            )
+            .first,
+      )
+      .opacity;
+
+  // Seen on a Pixel 10 with large phone text (2027-01-01): the zoomed wheel
+  // was cut to a square under the question and could not be moved up or down.
+  for (final scale in [1.0, 1.5, 1.8, 2.0, 3.1]) {
+    testWidgets('phone text at $scale: the zoomed wheel has the whole screen '
+        'and follows one finger', (tester) async {
+      const screen = Size(411, 923);
+      await pumpApp(tester, size: screen, textScale: scale);
+      await tester.pumpAndSettle();
+      final wheel = tester.getCenter(find.byType(WheelTargets));
+      expect(
+        tester.getRect(find.byType(InteractiveViewer)),
+        Offset.zero & screen,
+      );
+
+      await pinchOpen(tester, wheel);
+      expect(zoomOf(tester).getMaxScaleOnAxis(), greaterThan(2));
+      expect(questionOpacity(tester), 0);
+
+      for (final by in const [Offset(0, -120), Offset(-120, 0)]) {
+        final before = zoomOf(tester).getTranslation();
+        await tester.timedDragFrom(
+          wheel,
+          by,
+          const Duration(milliseconds: 400),
+        );
+        await tester.pumpAndSettle();
+        final moved = zoomOf(tester).getTranslation() - before;
+        expect(moved.x, closeTo(by.dx, 15), reason: 'dragged by $by');
+        expect(moved.y, closeTo(by.dy, 15), reason: 'dragged by $by');
+      }
+    });
+  }
+
+  for (final (name, screen) in const [
+    ('a phone', Size(411, 923)),
+    ('a small phone', Size(375, 667)),
+    ('a very small phone', Size(320, 568)),
+    ('a phone on its side', Size(923, 411)),
+    ('a small phone on its side', Size(667, 375)),
+    ('half of a split screen', Size(411, 400)),
+  ]) {
+    for (final scale in [1.0, 2.0, 3.1]) {
+      testWidgets('on $name with text at $scale the whole wheel shows, clear '
+          'of the question and the buttons', (tester) async {
+        await pumpApp(tester, size: screen, textScale: scale);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+
+        final wheel = tester.getRect(find.byType(WheelTargets));
+        expect(wheel.width, greaterThan(180));
+        final question = tester.getRect(
+          find.ancestor(
+            of: find.text('Kaip dabar jautiesi?').last,
+            matching: find.byType(SelectionArea),
+          ),
+        );
+        expect(wheel.overlaps(question), isFalse, reason: '$wheel $question');
+
+        for (final name in ['Nustatymai', 'Kaip naudotis']) {
+          final button = tester.getRect(find.byTooltip(name));
+          expect(
+            (Offset.zero & screen).expandToInclude(button),
+            Offset.zero & screen,
+            reason: '$name is on the screen',
+          );
+          final nearest = Offset(
+            wheel.center.dx.clamp(button.left, button.right),
+            wheel.center.dy.clamp(button.top, button.bottom),
+          );
+          expect(
+            (nearest - wheel.center).distance,
+            greaterThan(wheel.width / 2),
+            reason: '$name covers no word',
+          );
+        }
+      });
+    }
+  }
+
+  testWidgets('zoomed, turned on its side and back: the wheel is whole and '
+      'the question is there', (tester) async {
+    await pumpApp(tester);
     await tester.pumpAndSettle();
-    expect(tester.takeException(), isNull);
+    await pinchOpen(tester, tester.getCenter(find.byType(WheelTargets)));
+    expect(questionOpacity(tester), 0);
+    for (final screen in const [Size(874, 402), Size(402, 874)]) {
+      tester.view.physicalSize = screen * 3;
+      await tester.pumpAndSettle();
+      expect(zoomOf(tester).getMaxScaleOnAxis(), 1);
+      expect(questionOpacity(tester), 1);
+    }
   });
 }
