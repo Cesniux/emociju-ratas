@@ -8,6 +8,9 @@ import 'state/settings_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  // Android 10 to 14 would stop the app above the phone's bottom bar; newer
+  // ones and iPhones give it the whole screen anyway.
+  SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   runApp(await bootstrap());
 }
 

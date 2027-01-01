@@ -28,7 +28,7 @@ class WheelZoom extends ChangeNotifier {
 
 /// The wheel, for looking: pinch to read small words, drag to move around.
 /// The zoom area fills all the space it gets, so a zoomed wheel can use the
-/// height of a tall phone, not only a square.
+/// whole screen of a tall phone, to every edge, not only a square.
 class WheelView extends StatefulWidget {
   const WheelView({
     super.key,
@@ -36,15 +36,19 @@ class WheelView extends StatefulWidget {
     required this.form,
     this.maxSide = Sizes.wheelMax,
     this.zoom,
+    this.inset = EdgeInsets.zero,
     this.coverTop,
     this.coverRight = 0,
     this.coverBottomRight = Size.zero,
-    this.coverBottomLeft = Size.zero,
   });
 
   final WheelModel wheel;
   final WordForm form;
   final double maxSide;
+
+  /// The phone's own edges (clock, camera, home bar): the whole wheel keeps
+  /// clear of them, a zoomed one runs under them.
+  final EdgeInsets inset;
 
   /// A see-through copy of what lies over the top of the wheel's area at
   /// full view (the question and hint). It takes the same room, so the whole
@@ -55,12 +59,9 @@ class WheelView extends StatefulWidget {
   /// phone turned on its side). A zoomed wheel uses it too.
   final double coverRight;
 
-  /// The button over the bottom right corner (help): the full wheel moves
-  /// up, or gets smaller, so it never runs under it.
+  /// The buttons over the bottom right corner (settings and help): the full
+  /// wheel moves up, or gets smaller, so it never runs under them.
   final Size coverBottomRight;
-
-  /// The button over the bottom left corner (settings).
-  final Size coverBottomLeft;
 
   /// Reports whether the wheel is zoomed in.
   final WheelZoom? zoom;
@@ -200,24 +201,27 @@ class WheelViewState extends State<WheelView> {
             clipBehavior: Clip.hardEdge,
             child: SizedBox.fromSize(
               size: full,
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  if (widget.coverTop case final cover?)
-                    ExcludeFocus(
-                      child: ExcludeSemantics(
-                        child: IgnorePointer(
-                          child: Opacity(opacity: 0, child: cover),
+              child: Padding(
+                padding: widget.inset,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (widget.coverTop case final cover?)
+                      ExcludeFocus(
+                        child: ExcludeSemantics(
+                          child: IgnorePointer(
+                            child: Opacity(opacity: 0, child: cover),
+                          ),
                         ),
                       ),
+                    Expanded(
+                      child: Padding(
+                        padding: EdgeInsets.only(right: widget.coverRight),
+                        child: place,
+                      ),
                     ),
-                  Expanded(
-                    child: Padding(
-                      padding: EdgeInsets.only(right: widget.coverRight),
-                      child: place,
-                    ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -247,31 +251,20 @@ class WheelViewState extends State<WheelView> {
   }
 
   /// Where the full wheel goes in [space]: as large as fits, centred, and
-  /// lifted only as much as needed to stay clear of the corner buttons. With
-  /// no room left to lift it (large text, a small window) it gets smaller.
+  /// lifted only as much as needed to stay clear of the buttons. With no room
+  /// left to lift it (large text, a small window) it gets smaller.
   Rect? _placeWheel(Size space) {
     final largest = math
         .min(math.min(space.width, space.height), widget.maxSide)
         .floorToDouble();
     if (largest < 40) return null;
-    final right = widget.coverBottomRight;
-    final leftCorner = widget.coverBottomLeft;
-    final boxes = [
-      if (right != Size.zero)
-        Rect.fromLTRB(
-          space.width - right.width,
-          space.height - right.height,
-          space.width,
-          space.height,
-        ),
-      if (leftCorner != Size.zero)
-        Rect.fromLTRB(
-          0,
-          space.height - leftCorner.height,
-          leftCorner.width,
-          space.height,
-        ),
-    ];
+    final cover = widget.coverBottomRight;
+    final box = Rect.fromLTRB(
+      space.width - cover.width,
+      space.height - cover.height,
+      space.width,
+      space.height,
+    );
     Rect at(double side, double top) => Rect.fromLTWH(
       ((space.width - side) / 2).floorToDouble(),
       top,
@@ -279,15 +272,13 @@ class WheelViewState extends State<WheelView> {
       side,
     );
     bool clear(Rect wheel) {
+      if (cover == Size.zero) return true;
       final c = wheel.center;
-      for (final box in boxes) {
-        final nearest = Offset(
-          c.dx.clamp(box.left, box.right),
-          c.dy.clamp(box.top, box.bottom),
-        );
-        if ((nearest - c).distance < wheel.width / 2 + 4) return false;
-      }
-      return true;
+      final nearest = Offset(
+        c.dx.clamp(box.left, box.right),
+        c.dy.clamp(box.top, box.bottom),
+      );
+      return (nearest - c).distance >= wheel.width / 2 + 4;
     }
 
     for (var side = largest; side >= largest / 2; side -= 4) {

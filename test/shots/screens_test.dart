@@ -24,6 +24,7 @@ void main() {
       tester,
       store: MemorySettingsStore(pinchHints: 3),
       pixelRatio: 2,
+      bars: iPhoneBars,
     );
     await shot(tester, '10-home');
   });
@@ -43,6 +44,7 @@ void main() {
       store: MemorySettingsStore(pinchHints: 3),
       brightness: Brightness.dark,
       pixelRatio: 2,
+      bars: iPhoneBars,
     );
     await shot(tester, '11-home-dark');
   });
@@ -52,8 +54,9 @@ void main() {
     await shot(tester, '13-home-pinch-hint');
   });
 
-  testWidgets('zoomed in: the question steps aside', (tester) async {
-    await pumpApp(tester, pixelRatio: 2);
+  testWidgets('zoomed in: the question steps aside, the wheel has every edge '
+      'of the screen', (tester) async {
+    await pumpApp(tester, pixelRatio: 2, bars: iPhoneBars);
     await tester.pumpAndSettle();
     final viewer = tester.widget<InteractiveViewer>(
       find.byType(InteractiveViewer),
@@ -115,7 +118,12 @@ void main() {
   });
 
   testWidgets('phone on its side', (tester) async {
-    await pumpApp(tester, size: const Size(874, 402), pixelRatio: 2);
+    await pumpApp(
+      tester,
+      size: const Size(874, 402),
+      pixelRatio: 2,
+      bars: const EdgeInsets.fromLTRB(62, 20, 62, 20),
+    );
     await shot(tester, '52-landscape');
   });
 
