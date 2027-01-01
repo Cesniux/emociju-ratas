@@ -23,11 +23,14 @@ bool plausibleFeminine(String masculine, String feminine) {
   return false;
 }
 
+/// The app's wheel and the ones that rest outside it.
+final everyWheel = [appWheel, ...restingWheels];
+
 void main() {
   test('feeling ids are unique and well formed across all wheels', () {
     final ids = <String>{};
     final pattern = RegExp(r'^[a-z0-9-]+(/[a-z0-9-]+)*$');
-    for (final wheel in allWheels) {
+    for (final wheel in everyWheel) {
       for (final f in wheel.feelings) {
         expect(pattern.hasMatch(f.id), isTrue, reason: f.id);
         expect(ids.add(f.id), isTrue, reason: 'duplicate ${f.id}');
@@ -36,7 +39,7 @@ void main() {
   });
 
   test('words are clean, sourced and have plausible feminine forms', () {
-    for (final wheel in allWheels) {
+    for (final wheel in everyWheel) {
       for (final f in wheel.feelings) {
         for (final form in [f.word.masculine, f.word.feminine]) {
           expect(form.trim(), form, reason: f.id);
@@ -74,12 +77,8 @@ void main() {
     expect(listed, hasLength(references.length), reason: 'duplicate ids');
   });
 
-  test('wheel ids resolve and unknown ids fall back to the default', () {
-    for (final wheel in allWheels) {
-      expect(wheelById(wheel.id), same(wheel));
-    }
-    expect(wheelById('nera-tokio').id, defaultWheelId);
-    expect(wheelById(null).id, defaultWheelId);
+  test('the app names the sources of its own wheel, not of the others', () {
+    expect([for (final s in appWordSources) s.id], ['pokalbiu-gidas']);
   });
 
   group('Jausmų ratas (Pokalbių gidas)', () {

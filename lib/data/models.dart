@@ -129,7 +129,7 @@ sealed class WheelModel {
   /// Author and year, e.g. "R. Plutchik, 1980".
   final String byline;
 
-  /// "Kada tinka" line in the wheel menu.
+  /// When the wheel fits, in one line (design/WORDS.md).
   final String whenToUse;
 
   /// Hint under the prompt on Home.

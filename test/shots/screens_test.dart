@@ -19,16 +19,14 @@ void main() {
     );
   }
 
-  for (final id in ['jausmu-ratas', 'plutchik', 'energija', 'jausmu-seimos']) {
-    testWidgets('home $id', (tester) async {
-      await pumpApp(
-        tester,
-        store: MemorySettingsStore(wheelId: id, pinchHints: 3),
-        pixelRatio: 2,
-      );
-      await shot(tester, '10-home-$id');
-    });
-  }
+  testWidgets('home', (tester) async {
+    await pumpApp(
+      tester,
+      store: MemorySettingsStore(pinchHints: 3),
+      pixelRatio: 2,
+    );
+    await shot(tester, '10-home');
+  });
 
   testWidgets('home on an opening without the hint', (tester) async {
     await pumpApp(
@@ -68,13 +66,6 @@ void main() {
     await shot(tester, '22-home-zoomed');
   });
 
-  testWidgets('wheel menu', (tester) async {
-    await pumpApp(tester, pixelRatio: 2);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byTooltip('Keisti ratą'));
-    await shot(tester, '30-wheel-menu');
-  });
-
   testWidgets('settings', (tester) async {
     await pumpApp(tester, pixelRatio: 2);
     await tester.pumpAndSettle();
@@ -112,6 +103,10 @@ void main() {
     await shot(tester, '45-why-top');
     await tester.tap(find.text('Kodėl verta pavadinti jausmą'));
     await shot(tester, '46-why-open');
+    await tester.ensureVisible(find.text('Iš kur atsirado šis ratas'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Iš kur atsirado šis ratas'));
+    await shot(tester, '47-why-wheel');
   });
 
   testWidgets('tablet', (tester) async {
@@ -132,5 +127,19 @@ void main() {
       pixelRatio: 2,
     );
     await shot(tester, '51-small-large-text');
+  });
+
+  testWidgets('large text, zoomed in: the wheel is not cut off', (
+    tester,
+  ) async {
+    await pumpApp(
+      tester,
+      size: const Size(411, 923),
+      textScale: 1.8,
+      pixelRatio: 2,
+    );
+    await tester.pumpAndSettle();
+    await pinchOpen(tester, const Offset(205, 480));
+    await shot(tester, '53-large-text-zoomed');
   });
 }

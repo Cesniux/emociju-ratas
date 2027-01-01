@@ -11,8 +11,8 @@ Future<void> main() async {
   runApp(await bootstrap());
 }
 
-/// Reads the saved wheel before the first frame, so the app opens straight
-/// onto it (no flash of another wheel).
+/// Reads the saved settings before the first frame, so the wheel is there at
+/// once, in the chosen word form and colours.
 Future<Widget> bootstrap({SettingsStore? store}) async {
   _registerFontLicences();
   final settingsStore = store ?? await PrefsSettingsStore.load();

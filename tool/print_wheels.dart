@@ -8,22 +8,24 @@ import 'package:emociju_ratas/data/wheels.dart';
 
 void main() {
   final out = StringBuffer()
-    ..writeln('# Žodžiai visuose ratuose')
+    ..writeln('# Emocijų rato žodžiai')
     ..writeln()
     ..writeln(
       'Sugeneruota iš `lib/data/` (`dart run tool/print_wheels.dart`). '
       'Kiekvienas žodis paimtas iš esamo lietuviško rato ar sąrašo '
       '(stulpelis „Šaltinis“). Moteriškos formos sudarytos gramatiškai. '
       'Stulpelis „EN“ rodo, kurį originalo žodį atitinka, ir programėlėje '
-      'nerodomas.',
+      'nerodomas. Programėlėje dabar vienas ratas, kiti baigti ir palikti '
+      'nuošaly.',
     )
     ..writeln();
 
   final notes = <String>[];
 
-  for (final wheel in allWheels) {
+  for (final wheel in [appWheel, ...restingWheels]) {
+    final resting = wheel == appWheel ? '' : ' (programėlėje nėra)';
     out
-      ..writeln('## ${wheel.title}')
+      ..writeln('## ${wheel.title}$resting')
       ..writeln()
       ..writeln('${wheel.byline}. ${wheel.whenToUse}')
       ..writeln()

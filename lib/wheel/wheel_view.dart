@@ -37,6 +37,7 @@ class WheelView extends StatefulWidget {
     this.maxSide = Sizes.wheelMax,
     this.zoom,
     this.coverTop,
+    this.coverRight = 0,
     this.coverBottomRight = Size.zero,
     this.coverBottomLeft = Size.zero,
   });
@@ -50,8 +51,12 @@ class WheelView extends StatefulWidget {
   /// wheel starts below it, while a zoomed wheel can use the full height.
   final Widget? coverTop;
 
-  /// Buttons over the bottom right corner: the full wheel moves up so it
-  /// never runs under them.
+  /// Width on the right that the full wheel leaves free (the question, on a
+  /// phone turned on its side). A zoomed wheel uses it too.
+  final double coverRight;
+
+  /// The button over the bottom right corner (help): the full wheel moves
+  /// up, or gets smaller, so it never runs under it.
   final Size coverBottomRight;
 
   /// The button over the bottom left corner (settings).
@@ -69,6 +74,7 @@ class WheelViewState extends State<WheelView> {
 
   WheelLayout? _layout;
   Object? _layoutKey;
+  Size? _area;
 
   /// Current layout (tests and screenshots).
   @visibleForTesting
@@ -97,6 +103,17 @@ class WheelViewState extends State<WheelView> {
 
   void _onTransform() {
     widget.zoom?._set(_controller.value.getMaxScaleOnAxis() > 1.02);
+  }
+
+  /// A turned phone or a resized window starts again from the whole wheel:
+  /// the old zoom would look at some other place.
+  void _wholeAfterResize(Size area) {
+    if (_area != null && _area != area) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _controller.value = Matrix4.identity();
+      });
+    }
+    _area = area;
   }
 
   WheelLayout _layoutFor(double side, AppColors colors, double coreScale) {
@@ -132,6 +149,7 @@ class WheelViewState extends State<WheelView> {
     return LayoutBuilder(
       builder: (context, constraints) {
         final full = Size(constraints.maxWidth, constraints.maxHeight);
+        _wholeAfterResize(full);
         final place = LayoutBuilder(
           builder: (context, box) {
             final rect = _placeWheel(box.biggest);
@@ -193,7 +211,12 @@ class WheelViewState extends State<WheelView> {
                         ),
                       ),
                     ),
-                  Expanded(child: place),
+                  Expanded(
+                    child: Padding(
+                      padding: EdgeInsets.only(right: widget.coverRight),
+                      child: place,
+                    ),
+                  ),
                 ],
               ),
             ),
@@ -224,14 +247,13 @@ class WheelViewState extends State<WheelView> {
   }
 
   /// Where the full wheel goes in [space]: as large as fits, centred, and
-  /// lifted only as much as needed to stay clear of the corner buttons.
+  /// lifted only as much as needed to stay clear of the corner buttons. With
+  /// no room left to lift it (large text, a small window) it gets smaller.
   Rect? _placeWheel(Size space) {
-    final side = math
+    final largest = math
         .min(math.min(space.width, space.height), widget.maxSide)
         .floorToDouble();
-    if (side < 40) return null;
-    final left = ((space.width - side) / 2).floorToDouble();
-    var top = ((space.height - side) / 2).floorToDouble();
+    if (largest < 40) return null;
     final right = widget.coverBottomRight;
     final leftCorner = widget.coverBottomLeft;
     final boxes = [
@@ -250,80 +272,31 @@ class WheelViewState extends State<WheelView> {
           space.height,
         ),
     ];
-    if (boxes.isNotEmpty) {
-      final r = side / 2;
-      bool clear(double t) {
-        final c = Offset(left + r, t + r);
-        for (final box in boxes) {
-          final nearest = Offset(
-            c.dx.clamp(box.left, box.right),
-            c.dy.clamp(box.top, box.bottom),
-          );
-          if ((nearest - c).distance < r + 4) return false;
-        }
-        return true;
+    Rect at(double side, double top) => Rect.fromLTWH(
+      ((space.width - side) / 2).floorToDouble(),
+      top,
+      side,
+      side,
+    );
+    bool clear(Rect wheel) {
+      final c = wheel.center;
+      for (final box in boxes) {
+        final nearest = Offset(
+          c.dx.clamp(box.left, box.right),
+          c.dy.clamp(box.top, box.bottom),
+        );
+        if ((nearest - c).distance < wheel.width / 2 + 4) return false;
       }
+      return true;
+    }
 
-      while (top > 0 && !clear(top)) {
+    for (var side = largest; side >= largest / 2; side -= 4) {
+      var top = ((space.height - side) / 2).floorToDouble();
+      while (top > 0 && !clear(at(side, top))) {
         top = math.max(0, top - 2);
       }
+      if (clear(at(side, top))) return at(side, top);
     }
-    return Rect.fromLTWH(left, top, side, side);
+    return at(largest, 0);
   }
-}
-
-/// A small, silent picture of a wheel (wheel menu cards).
-class WheelThumbnail extends StatefulWidget {
-  const WheelThumbnail({super.key, required this.wheel, this.size = 72});
-
-  final WheelModel wheel;
-  final double size;
-
-  @override
-  State<WheelThumbnail> createState() => _WheelThumbnailState();
-}
-
-class _WheelThumbnailState extends State<WheelThumbnail> {
-  WheelLayout? _layout;
-  Object? _key;
-
-  @override
-  void dispose() {
-    _layout?.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final colors = AppColors.settledOf(context);
-    final key = (widget.wheel.id, widget.size, colors.brightness);
-    if (key != _key) {
-      _layout?.dispose();
-      _layout = WheelLayout.create(
-        widget.wheel,
-        side: widget.size,
-        colors: colors,
-        form: WordForm.masculine,
-      );
-      _key = key;
-    }
-    return ExcludeSemantics(
-      child: CustomPaint(
-        size: Size.square(widget.size),
-        painter: _ThumbPainter(_layout!),
-      ),
-    );
-  }
-}
-
-class _ThumbPainter extends CustomPainter {
-  _ThumbPainter(this.layout);
-
-  final WheelLayout layout;
-
-  @override
-  void paint(Canvas canvas, Size size) => layout.paintBase(canvas, 0);
-
-  @override
-  bool shouldRepaint(_ThumbPainter oldDelegate) => oldDelegate.layout != layout;
 }

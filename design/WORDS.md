@@ -1,6 +1,6 @@
-# Žodžiai visuose ratuose
+# Emocijų rato žodžiai
 
-Sugeneruota iš `lib/data/` (`dart run tool/print_wheels.dart`). Kiekvienas žodis paimtas iš esamo lietuviško rato ar sąrašo (stulpelis „Šaltinis“). Moteriškos formos sudarytos gramatiškai. Stulpelis „EN“ rodo, kurį originalo žodį atitinka, ir programėlėje nerodomas.
+Sugeneruota iš `lib/data/` (`dart run tool/print_wheels.dart`). Kiekvienas žodis paimtas iš esamo lietuviško rato ar sąrašo (stulpelis „Šaltinis“). Moteriškos formos sudarytos gramatiškai. Stulpelis „EN“ rodo, kurį originalo žodį atitinka, ir programėlėje nerodomas. Programėlėje dabar vienas ratas, kiti baigti ir palikti nuošaly.
 
 ## Jausmų ratas
 
@@ -138,7 +138,7 @@ Pokalbių gidas, pagal G. Roberts ir G. Willcox. Kasdienai. Nuo bendro jausmo pa
 | kraštas | baimingas | baiminga | Frightened | Pokalbių gidas |  |
 | kraštas | bejėgis | bejėgė | Helpless | Pokalbių gidas |  |
 
-## Plutchiko gėlė
+## Plutchiko gėlė (programėlėje nėra)
 
 R. Plutchik, 1980. Kai nori pažiūrėti, kiek stiprus jausmas ir su kuo jis susipynęs.
 
@@ -177,7 +177,7 @@ R. Plutchik, 1980. Kai nori pažiūrėti, kiek stiprus jausmas ir su kuo jis sus
 | mišinys pyktis + laukimas | agresyvumas | · | aggressiveness | Plutchiko emocijų ratas (verslas.in, 2013) |  |
 | mišinys laukimas + džiaugsmas | optimizmas | · | optimism | Plutchiko emocijų ratas (verslas.in, 2013) |  |
 
-## Energija ir malonumas
+## Energija ir malonumas (programėlėje nėra)
 
 J. Russell, 1980. Kai žodžio dar nėra. Pradėk nuo to, ką jauti kūne.
 
@@ -203,7 +203,7 @@ J. Russell, 1980. Kai žodžio dar nėra. Pradėk nuo to, ką jauti kūne.
 | 334°, 0.64 | piktas | pikta | angry | Lietuviškas PANAS-X (Vilniaus universitetas, 2022) |  |
 | 348°, 0.93 | įsitempęs | įsitempusi | tense | Lietuviškas PANAS-X (Vilniaus universitetas, 2022) |  |
 
-## Jausmų šeimos
+## Jausmų šeimos (programėlėje nėra)
 
 P. Shaver ir kt., 1987; W. G. Parrott, 2001. Ratas, kuriame yra ir meilė. Žodžius į šeimas sudėjo patys žmonės.
 

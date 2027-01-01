@@ -50,7 +50,7 @@ const HUB_EDGE = '#E9E1D6';
 
 // One petal pointing up, on a 1024 canvas centred at (512,512): wide, with a
 // soft round tip, narrowing to a point by the hub. Neighbours never touch.
-// Tip at r 442. Lib/ui/flower_icon.dart draws the same path.
+// Tip at r 442.
 const PETAL = 'M512 418 C488 380 430 300 414 236 C396 160 446 74 512 70 C578 74 628 160 610 236 C594 300 536 380 512 418 Z';
 
 // The bloom fills a little more than the canvas's inner circle.
