@@ -3,7 +3,11 @@ import 'package:emociju_ratas/state/settings_store.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+/// The phone's own edges on an iPhone 17: clock and camera, home bar.
+const iPhoneBars = EdgeInsets.only(top: 62, bottom: 34);
+
 /// Pumps the real app on a phone-sized screen (iPhone 17: 402 × 874 dp).
+/// [bars] are the phone's own edges.
 Future<MemorySettingsStore> pumpApp(
   WidgetTester tester, {
   MemorySettingsStore? store,
@@ -11,9 +15,16 @@ Future<MemorySettingsStore> pumpApp(
   Brightness brightness = Brightness.light,
   double textScale = 1,
   double pixelRatio = 3,
+  EdgeInsets bars = EdgeInsets.zero,
 }) async {
   tester.view.physicalSize = size * pixelRatio;
   tester.view.devicePixelRatio = pixelRatio;
+  tester.view.padding = tester.view.viewPadding = FakeViewPadding(
+    left: bars.left * pixelRatio,
+    top: bars.top * pixelRatio,
+    right: bars.right * pixelRatio,
+    bottom: bars.bottom * pixelRatio,
+  );
   tester.platformDispatcher.platformBrightnessTestValue = brightness;
   tester.platformDispatcher.textScaleFactorTestValue = textScale;
   addTearDown(tester.view.reset);

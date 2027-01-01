@@ -6,6 +6,7 @@ import 'package:emociju_ratas/state/app_scope.dart';
 import 'package:emociju_ratas/state/app_settings.dart';
 import 'package:emociju_ratas/state/settings_store.dart';
 import 'package:emociju_ratas/theme/colors.dart';
+import 'package:emociju_ratas/ui/guide_icon.dart';
 import 'package:emociju_ratas/ui/home_screen.dart';
 import 'package:emociju_ratas/wheel/sunburst_layout.dart';
 import 'package:emociju_ratas/wheel/wheel_targets.dart';
@@ -65,18 +66,28 @@ void main() {
     semantics.dispose();
   });
 
-  testWidgets('settings at the bottom left, help at the bottom right: level, '
-      'both a little in from the edge, help the larger one', (tester) async {
+  testWidgets('settings and help side by side at the bottom right, under the '
+      'thumb: level, a little in from the edge, help the larger one', (
+    tester,
+  ) async {
     await pumpApp(tester);
     await tester.pumpAndSettle();
     final gear = tester.getRect(find.byTooltip('Nustatymai'));
     final help = tester.getRect(find.byTooltip('Kaip naudotis'));
-    expect(gear.left, inInclusiveRange(20, 32), reason: 'in from the edge');
-    expect(402 - help.right, closeTo(gear.left, 1), reason: 'as far in');
+    expect(402 - help.right, inInclusiveRange(20, 32), reason: 'from the edge');
+    expect(help.left - gear.right, inInclusiveRange(8, 16), reason: 'the gap');
+    expect(gear.left, greaterThan(402 / 2), reason: 'both in the right half');
     expect(gear.center.dy, closeTo(help.center.dy, 1));
     expect(gear.width, lessThan(help.width));
     expect(gear.width, greaterThanOrEqualTo(48), reason: 'still easy to tap');
     expect(gear.center.dy, greaterThan(780), reason: 'at the bottom');
+    expect(
+      find.descendant(
+        of: find.byTooltip('Kaip naudotis'),
+        matching: find.byType(GuideIcon),
+      ),
+      findsOneWidget,
+    );
   });
 
   testWidgets('settings hold word form (with both forms) and colours; the '
@@ -422,6 +433,75 @@ void main() {
       });
     }
   }
+
+  // Owner's request (2027-01-01): a strip under the zoomed wheel stayed
+  // empty, above the phone's home bar.
+  for (final (name, screen, bars) in const [
+    ('an iPhone', Size(402, 874), iPhoneBars),
+    (
+      'an iPhone on its side',
+      Size(874, 402),
+      EdgeInsets.fromLTRB(62, 20, 62, 20),
+    ),
+    (
+      'an Android phone with three buttons',
+      Size(411, 923),
+      EdgeInsets.only(top: 52, bottom: 48),
+    ),
+  ]) {
+    for (final scale in [1.0, 2.0]) {
+      testWidgets('on $name with text at $scale the zoomed wheel has every '
+          'edge; the whole one, the question and the buttons keep clear of '
+          "the phone's own bars", (tester) async {
+        await pumpApp(tester, size: screen, bars: bars, textScale: scale);
+        await tester.pumpAndSettle();
+        expect(tester.takeException(), isNull);
+        final whole = Offset.zero & screen;
+        final clear = bars.deflateRect(whole);
+        final wheel = find.byType(WheelTargets);
+        final question = find.ancestor(
+          of: find.text('Kaip dabar jautiesi?').last,
+          matching: find.byType(SelectionArea),
+        );
+        for (final part in [
+          wheel,
+          question,
+          find.byTooltip('Nustatymai'),
+          find.byTooltip('Kaip naudotis'),
+          find.byType(PinchHint),
+        ]) {
+          final rect = tester.getRect(part);
+          expect(clear.expandToInclude(rect), clear, reason: '$part');
+        }
+
+        // Nothing smaller than the screen cuts the zoomed wheel off, and it
+        // runs on past the bottom.
+        expect(tester.getRect(find.byType(InteractiveViewer)), whole);
+        await pinchOpen(tester, tester.getCenter(wheel));
+        final zoomed = tester.getRect(wheel);
+        expect(zoomed.bottom, greaterThan(whole.bottom));
+        expect(zoomed.top, lessThan(clear.top));
+        expect(zoomed.left, lessThan(whole.left));
+      });
+    }
+  }
+
+  testWidgets("the phone's own bars are see-through, with icons that show on "
+      'the page', (tester) async {
+    for (final page in Brightness.values) {
+      await pumpApp(tester, brightness: page, bars: iPhoneBars);
+      await tester.pumpAndSettle();
+      final icons = page == Brightness.dark
+          ? Brightness.light
+          : Brightness.dark;
+      final style = SystemChrome.latestStyle!;
+      expect(style.statusBarIconBrightness, icons);
+      expect(style.systemNavigationBarIconBrightness, icons);
+      expect(style.systemNavigationBarColor!.a, 0);
+      expect(style.systemNavigationBarContrastEnforced, isFalse);
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
+  });
 
   testWidgets('zoomed, turned on its side and back: the wheel is whole and '
       'the question is there', (tester) async {

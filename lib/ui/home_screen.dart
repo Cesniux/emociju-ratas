@@ -10,13 +10,15 @@ import '../theme/colors.dart';
 import '../theme/motion.dart';
 import '../theme/tokens.dart';
 import '../wheel/wheel_view.dart';
+import 'guide_icon.dart';
 import 'how_to_screen.dart';
 import 'settings_sheet.dart';
 
 /// Home is the wheel, for looking. The question sits on top and steps aside
-/// while the wheel is zoomed in; two round buttons wait at the bottom,
-/// settings at the left and help at the right, under the right thumb. On the
-/// first openings a small card shows how to zoom with two fingers.
+/// while the wheel is zoomed in, and the wheel then has every edge of the
+/// screen. Settings and help wait side by side at the bottom right, under the
+/// right thumb. On the first openings a small card shows how to zoom with two
+/// fingers.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -40,6 +42,22 @@ class _HomeScreenState extends State<HomeScreen> {
   /// Width of the question and the buttons beside the wheel, on a phone
   /// turned on its side.
   static const double _besideWidth = 340;
+
+  /// The phone's own bars are see-through, with icons that show on the page:
+  /// a zoomed wheel runs under them. Without `contrastEnforced: false`
+  /// Android lays a pale strip under its three buttons.
+  static SystemUiOverlayStyle _barsOn(Brightness page) {
+    final dark = page == Brightness.dark;
+    final style = dark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
+    return style.copyWith(
+      statusBarColor: Colors.transparent,
+      systemNavigationBarColor: Colors.transparent,
+      systemNavigationBarIconBrightness: dark
+          ? Brightness.light
+          : Brightness.dark,
+      systemNavigationBarContrastEnforced: false,
+    );
+  }
 
   @override
   void initState() {
@@ -79,62 +97,40 @@ class _HomeScreenState extends State<HomeScreen> {
   Widget build(BuildContext context) {
     final scope = AppScope.of(context);
     final c = AppColors.of(context);
-
-    final motion = Motion.of(context);
-
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: c.brightness == Brightness.dark
-          ? SystemUiOverlayStyle.light
-          : SystemUiOverlayStyle.dark,
+      value: _barsOn(c.brightness),
       child: Scaffold(
         body: Listener(
           onPointerDown: (_) => _hidePinchHint(),
-          child: SafeArea(
-            child: Stack(
-              children: [
-                Positioned.fill(child: _screen(scope)),
-                Positioned(
-                  left: Space.l,
-                  right: Space.l,
-                  bottom: _HelpButton.height + Space.s,
-                  child: AnimatedSwitcher(
-                    duration: motion.short,
-                    switchInCurve: Motion.ease,
-                    switchOutCurve: Motion.ease,
-                    child: (_pinchHint ?? false)
-                        ? const Center(child: PinchHint())
-                        : const SizedBox.shrink(),
-                  ),
-                ),
-              ],
-            ),
-          ),
+          child: _screen(scope),
         ),
       ),
     );
   }
 
   /// One layout for every text size and both ways up: the wheel has the
-  /// whole screen and the rest lies over it, so a zoomed wheel is never cut
-  /// off by the question's place.
+  /// whole screen, to its very edges, and the rest lies over it, clear of the
+  /// phone's own bars. So nothing ever cuts a zoomed wheel off.
   Widget _screen(AppScope scope) {
     return ListenableBuilder(
       listenable: scope.settings,
       builder: (context, _) {
         final hint = scope.settings.showHint;
+        final motion = Motion.of(context);
+        final bars = MediaQuery.paddingOf(context);
 
         return LayoutBuilder(
           builder: (context, box) {
+            final space = bars.deflateSize(box.biggest);
             final beside =
-                box.maxWidth > box.maxHeight &&
-                box.maxHeight < 600 &&
-                box.maxWidth - _besideWidth >= _wheelLeast;
-            final left = beside ? box.maxWidth - _besideWidth : 0.0;
+                space.width > space.height &&
+                space.height < 600 &&
+                space.width - _besideWidth >= _wheelLeast;
             final headingMax = beside
-                ? box.maxHeight - _HelpButton.height
+                ? space.height - _Buttons.height
                 : math.max(
-                    box.maxHeight - _HelpButton.height - _wheelLeast,
-                    box.maxHeight / 3,
+                    space.height - _Buttons.height - _wheelLeast,
+                    space.height / 3,
                   );
             return Stack(
               children: [
@@ -144,6 +140,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     wheel: appWheel,
                     form: scope.settings.wordForm,
                     zoom: _zoom,
+                    inset: bars,
                     coverTop: beside
                         ? null
                         : _Heading(
@@ -154,30 +151,60 @@ class _HomeScreenState extends State<HomeScreen> {
                     coverRight: beside ? _besideWidth : 0,
                     coverBottomRight: beside
                         ? Size.zero
-                        : const Size(_HelpButton.width, _HelpButton.height),
-                    coverBottomLeft: beside
-                        ? Size.zero
-                        : const Size(
-                            _SettingsButton.width,
-                            _SettingsButton.height,
+                        : const Size(_Buttons.width, _Buttons.height),
+                  ),
+                ),
+                Positioned.fill(
+                  child: Padding(
+                    padding: bars,
+                    child: Stack(
+                      children: [
+                        Positioned(
+                          top: 0,
+                          left: beside ? space.width - _besideWidth : 0,
+                          right: 0,
+                          child: _StepsAside(
+                            zoom: _zoom,
+                            child: _Heading(hint: hint, maxHeight: headingMax),
                           ),
+                        ),
+                        const Positioned(
+                          right: 0,
+                          bottom: 0,
+                          child: _Buttons(),
+                        ),
+                        Positioned(
+                          top: 0,
+                          left: Space.l,
+                          right: Space.l,
+                          bottom: _Buttons.height + Space.s,
+                          child: AnimatedSwitcher(
+                            duration: motion.short,
+                            switchInCurve: Motion.ease,
+                            switchOutCurve: Motion.ease,
+                            child: (_pinchHint ?? false)
+                                ? Align(
+                                    alignment: Alignment.bottomCenter,
+                                    // Very large text on a low screen gets
+                                    // smaller rather than cut off.
+                                    child: FittedBox(
+                                      fit: BoxFit.scaleDown,
+                                      child: SizedBox(
+                                        width: math.min(
+                                          PinchHint.width,
+                                          space.width - 2 * Space.l,
+                                        ),
+                                        child: const PinchHint(),
+                                      ),
+                                    ),
+                                  )
+                                : const SizedBox.shrink(),
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                Positioned(
-                  top: 0,
-                  left: left,
-                  right: 0,
-                  child: _StepsAside(
-                    zoom: _zoom,
-                    child: _Heading(hint: hint, maxHeight: headingMax),
-                  ),
-                ),
-                Positioned(
-                  left: left,
-                  bottom: 0,
-                  child: const _SettingsButton(),
-                ),
-                const Positioned(right: 0, bottom: 0, child: _HelpButton()),
               ],
             );
           },
@@ -270,79 +297,75 @@ class _Heading extends StatelessWidget {
   }
 }
 
-/// Settings, small and out of the way at the bottom left, level with help on
-/// the right. It sits a little in from the corner, where a thumb reaches it
-/// more easily than right at the edge.
-class _SettingsButton extends StatelessWidget {
-  const _SettingsButton();
+/// Settings and, a little larger, "Kaip naudotis", side by side at the bottom
+/// right, where the right thumb rests. A little in from the edge: a thumb
+/// reaches that more easily than the corner itself.
+class _Buttons extends StatelessWidget {
+  const _Buttons();
 
-  static const double _size = 48;
+  static const double _settings = Sizes.minTarget;
+  static const double _help = 56;
+  static const double _gap = Space.m;
   static const double _margin = Space.s;
-  static const double _left = Space.xl;
+  static const double _right = Space.xl;
 
-  /// Lifted so its middle lines up with help's.
-  static const double _lift = (_HelpButton._size - _size) / 2;
-
-  static const double width = _left + _size + _margin;
-  static const double height = _size + _lift + 2 * _margin;
+  static const double width = _margin + _settings + _gap + _help + _right;
+  static const double height = _help + 2 * _margin;
 
   @override
   Widget build(BuildContext context) {
-    final c = AppColors.of(context);
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
-        _left,
-        _margin,
-        _margin,
-        _margin + _lift,
-      ),
-      child: IconButton.outlined(
-        tooltip: S.settings,
-        iconSize: 22,
-        constraints: const BoxConstraints.tightFor(width: _size, height: _size),
-        style: IconButton.styleFrom(
-          backgroundColor: c.surface,
-          foregroundColor: c.ink,
-          side: BorderSide(color: c.outline),
-        ),
-        onPressed: () => showSettings(context),
-        icon: const Icon(Icons.settings_outlined),
+      padding: const EdgeInsets.fromLTRB(_margin, _margin, _right, _margin),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          _RoundButton(
+            size: _settings,
+            tooltip: S.settings,
+            onPressed: () => showSettings(context),
+            icon: const Icon(Icons.settings_outlined, size: 22),
+          ),
+          const SizedBox(width: _gap),
+          _RoundButton(
+            size: _help,
+            tooltip: S.howToUse,
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(builder: (_) => const HowToScreen()),
+            ),
+            icon: const GuideIcon(),
+          ),
+        ],
       ),
     );
   }
 }
 
-/// "Kaip naudotis" at the bottom right, for the right thumb, as far in from
-/// the edge as settings on the left.
-class _HelpButton extends StatelessWidget {
-  const _HelpButton();
+class _RoundButton extends StatelessWidget {
+  const _RoundButton({
+    required this.size,
+    required this.tooltip,
+    required this.onPressed,
+    required this.icon,
+  });
 
-  static const double _size = 56;
-  static const double _margin = Space.s;
-  static const double _right = Space.xl;
-
-  static const double width = _margin + _size + _right;
-  static const double height = _size + 2 * _margin;
+  final double size;
+  final String tooltip;
+  final VoidCallback onPressed;
+  final Widget icon;
 
   @override
   Widget build(BuildContext context) {
     final c = AppColors.of(context);
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(_margin, _margin, _right, _margin),
-      child: IconButton.outlined(
-        tooltip: S.howToUse,
-        iconSize: 26,
-        constraints: const BoxConstraints.tightFor(width: _size, height: _size),
-        style: IconButton.styleFrom(
-          backgroundColor: c.surface,
-          foregroundColor: c.ink,
-          side: BorderSide(color: c.outline),
-        ),
-        onPressed: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute<void>(builder: (_) => const HowToScreen())),
-        icon: const Icon(Icons.question_mark_rounded),
+    return IconButton.outlined(
+      tooltip: tooltip,
+      constraints: BoxConstraints.tightFor(width: size, height: size),
+      style: IconButton.styleFrom(
+        backgroundColor: c.surface,
+        foregroundColor: c.ink,
+        side: BorderSide(color: c.outline),
       ),
+      onPressed: onPressed,
+      icon: icon,
     );
   }
 }
@@ -353,6 +376,9 @@ class _HelpButton extends StatelessWidget {
 /// reach every word without zooming.
 class PinchHint extends StatefulWidget {
   const PinchHint({super.key});
+
+  /// As wide as it gets, on a wide screen.
+  static const double width = 420;
 
   @override
   State<PinchHint> createState() => _PinchHintState();
@@ -392,7 +418,6 @@ class _PinchHintState extends State<PinchHint>
     final c = AppColors.of(context);
     final text = Theme.of(context).textTheme;
     final card = Container(
-      constraints: const BoxConstraints(maxWidth: 420),
       padding: const EdgeInsets.fromLTRB(Space.m, Space.m, Space.l, Space.m),
       decoration: BoxDecoration(
         color: c.surface,
